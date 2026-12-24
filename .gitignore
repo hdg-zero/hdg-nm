@@ -1,0 +1,21 @@
+# Compilation
+/target/
+/docs/site/pkg/
+/dist/
+
+# Paquet Arch
+*.pkg.tar.*
+
+# Instantanés de test non validés
+*.snap.new
+
+# Éditeurs et fichiers temporaires
+.idea/
+.vscode/
+*.swp
+*~
+*.log
+
+# Environnement et secrets
+.env
+.env.*
