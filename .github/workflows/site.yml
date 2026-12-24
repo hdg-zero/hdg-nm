@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - docs/site/**
+      - data/hdg-nm.svg
       - docs/captures/**
       - src/app/**
       - src/ui/**

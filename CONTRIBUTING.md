@@ -30,7 +30,7 @@ Aucun de ces scripts ne touche au réseau de la machine.
 
 - Le cœur (`app`, `ui`, `model`, `demo`) ne fait aucune entrée-sortie.
 - Une règle s'écrit dans `App`, jamais dans le QML : les deux interfaces en profitent et elle se teste sans écran.
-- `ui/theme/Theme.qml` garde les valeurs de `theme.rs` de hdg-disk ; un changement se fait dans les deux dépôts. `ui/components/Logo.qml` et `data/hdg-nm.svg` portent le même dessin.
+- `ui/theme/Theme.qml` garde les valeurs de `theme.rs` de hdg-disk ; un changement se fait dans les deux dépôts. `data/hdg-nm.svg` sert au menu, au README et au site ; `ui/components/Logo.qml` en reprend le dessin.
 - Un raccourci du mode texte s'ajoute dans `src/app/keymap.rs` : le pied de page, l'aide et le site suivent.
 - Un défaut corrigé s'accompagne d'un test qui l'aurait détecté.
 - Interface, commentaires et documentation sont en français.
