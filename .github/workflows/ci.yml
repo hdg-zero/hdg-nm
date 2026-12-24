@@ -58,5 +58,5 @@ jobs:
 
       - name: Scripts
         run: |
-          shellcheck tests/*.sh web/build.sh packaging/build.sh
+          git ls-files -z '*.sh' | xargs -0 shellcheck
           node --check docs/site/site.js

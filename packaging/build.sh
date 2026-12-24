@@ -11,7 +11,12 @@ readonly package=hdg-nm-x86_64.pkg.tar.zst
 
 inside() {
   # Arch ne prend pas en charge les mises à jour partielles : tout est mis à jour.
-  pacman -Syu --noconfirm --needed base-devel cargo git networkmanager
+  # Les dépendances du paquet viennent du PKGBUILD : leur nom est vérifié au passage.
+  local dependencies
+  # shellcheck disable=SC1091,SC2154
+  dependencies=$(source /depot/packaging/PKGBUILD && printf '%s\n' "${depends[@]}")
+  # shellcheck disable=SC2086  # un nom de paquet par mot
+  pacman -Syu --noconfirm --needed base-devel cargo git $dependencies
   # makepkg refuse de tourner en root.
   useradd --create-home constructeur
   git config --system --add safe.directory '*'
@@ -26,6 +31,7 @@ inside() {
   pacman -U --noconfirm "$work"/hdg-nm-*.pkg.tar.zst
   version=$(sed -n 's/^pkgver=//p' "$work/PKGBUILD")
   [[ "$(hdg-nm --version)" == "hdg-nm $version" ]]
+  [[ -f /usr/share/hdg-nm/ui/shell.qml && -f /usr/share/applications/hdg-nm.desktop ]]
   install -m644 "$work"/hdg-nm-*.pkg.tar.zst "/sortie/$package"
 }
 

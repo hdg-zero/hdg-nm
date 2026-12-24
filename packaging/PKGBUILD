@@ -1,15 +1,15 @@
 # Maintainer: hdg-zero <hdg-zero@pm.me>
 pkgname=hdg-nm
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc="Interface NetworkManager en mode texte, alternative à nmtui"
+pkgdesc="Gestionnaire NetworkManager en fenêtre et en mode texte, alternative à nmtui"
 arch=('x86_64' 'aarch64')
 url="https://github.com/hdg-zero/hdg-nm"
 license=('MIT')
-depends=('glibc' 'libgcc' 'networkmanager')
+depends=('glibc' 'hicolor-icon-theme' 'inter-font' 'libgcc' 'networkmanager' 'qt6-declarative'
+         'quickshell' 'ttf-jetbrains-mono-nerd')
 makedepends=('cargo' 'git')
-optdepends=('ttf-jetbrains-mono-nerd: icônes de l'\''interface'
-            'polkit: autorisation des modifications')
+optdepends=('polkit: autorisation des modifications')
 # Le profil de publication applique déjà la LTO et retire les symboles.
 options=('!lto' '!debug')
 source=("git+$url.git#tag=v$pkgver")
@@ -32,12 +32,16 @@ build() {
 check() {
   cd "$pkgname"
   export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
-  cargo test --frozen --lib --test interface
+  cargo test --frozen --lib --test interface --test gui
 }
 
 package() {
   cd "$pkgname"
   install -Dm755 target/release/hdg-nm -t "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/hdg-nm"
+  cp -r --no-preserve=ownership ui "$pkgdir/usr/share/hdg-nm/"
+  install -Dm644 data/hdg-nm.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 data/hdg-nm.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
   install -Dm644 dist/hdg-nm.1 -t "$pkgdir/usr/share/man/man1"
   install -Dm644 dist/hdg-nm.bash "$pkgdir/usr/share/bash-completion/completions/hdg-nm"
   install -Dm644 dist/_hdg-nm -t "$pkgdir/usr/share/zsh/site-functions"
