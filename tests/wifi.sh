@@ -31,14 +31,15 @@ build_initramfs() {
     zstd -dqc "$module" > "$root/modules/$index.ko"
     index=$((index + 1))
   done < "$root/list"
-  cat > "$root/init" <<'INIT'
+  # Le dépôt n'est pas au même endroit dans tous les conteneurs : /src ici, /__w en CI.
+  cat > "$root/init" <<INIT
 #!/bin/busybox sh
-for module in /modules/*.ko; do /bin/busybox insmod "$module"; done
+for module in /modules/*.ko; do /bin/busybox insmod "\$module"; done
 /bin/busybox mount -t 9p -o trans=virtio,version=9p2000.L,ro,cache=loose,msize=512000 racine /lower
 /bin/busybox mount -t tmpfs tmpfs /layer
 /bin/busybox mkdir /layer/up /layer/work
 /bin/busybox mount -t overlay -o lowerdir=/lower,upperdir=/layer/up,workdir=/layer/work overlay /new
-exec /bin/busybox switch_root /new /usr/bin/bash /src/tests/wifi.sh --vm
+exec /bin/busybox switch_root /new /usr/bin/bash "$PWD/tests/wifi.sh" --vm
 INIT
   chmod +x "$root/init"
   (cd "$root" && find . | cpio --quiet -o -H newc) > "$output"
