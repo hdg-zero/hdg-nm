@@ -1,0 +1,28 @@
+---
+source: tests/interface.rs
+expression: scene.draw()
+---
+ ≡ hdg-nm   1 Wi-Fi   2 Connexions   3 Appareils            • Internet  Atelier
+╭╭ Modifier « Atelier » ──────────────────────────────────────────────────────╮╮
+││                                                                            ││
+││  Wi-Fi                                                                     ┃│
+││  ▌ Réseau (SSID)       Atelier                                             ┃│
+││    Réseau masqué       Non                                                 ┃│
+││    Sécurité            WPA2/WPA3 personnel                                 ┃│
+││    Mot de passe        –                                                   ┃│
+││                                                                            ┃│
+││  Général                                                                   ││
+││    Nom du profil       Atelier                                             ││
+╰│    Interface           –                                                   │╯
+╭│    Connexion auto      Oui                                                 │╮
+││    Priorité            –                                                   ││
+││    Connexion limitée   Automatique                                         ││
+││                                                                            ││
+││  IPv4                                                                      ││
+││    Configuration       Automatique                                         ││
+││                                                                            ││
+││  Respecter la casse.                                                       ││
+││                                                                            ││
+││   Ctrl+S Enregistrer  Tab Champ suivant  Échap Annuler                     ││
+╰╰────────────────────────────────────────────────────────────────────────────╯╯
+ ⏎ Déconnecter  n Nouveau  e Modifier  d Supprimer  ? Aide  q Quitter

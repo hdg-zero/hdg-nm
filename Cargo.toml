@@ -1,0 +1,103 @@
+[workspace]
+members = ["web"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/hdg-zero/hdg-nm"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Documentation des API publiques : la bibliothèque n'est consommée que par ce dépôt.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+module_name_repetitions = "allow"
+# Les commentaires sont en français : les noms propres n'y sont pas du code.
+doc_markdown = "allow"
+# Les vues du rendu se lisent mieux d'un bloc que découpées arbitrairement.
+too_many_lines = "allow"
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[package]
+name = "hdg-nm"
+version = "0.1.0"
+description = "Interface NetworkManager en mode texte, alternative à nmtui"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["networkmanager", "tui", "wifi", "archlinux", "dbus"]
+categories = ["command-line-utilities"]
+exclude = ["/.github", "/docs", "/web", "/packaging"]
+default-run = "hdg-nm"
+
+[features]
+default = ["system"]
+# Tout ce qui touche au système (D-Bus, terminal, ligne de commande). Sans cette
+# fonctionnalité, le cœur (état, rendu, démonstration) se compile en WebAssembly.
+system = [
+  "dep:clap",
+  "dep:crossterm",
+  "dep:futures-util",
+  "dep:tokio",
+  "dep:zbus",
+  "ratatui/crossterm",
+]
+
+[dependencies]
+clap = { version = "4.6", default-features = false, features = ["derive", "error-context", "help", "std", "usage"], optional = true }
+crossterm = { version = "0.29", features = ["event-stream"], optional = true }
+futures-util = { version = "0.3", default-features = false, optional = true }
+qrcode = { version = "0.15", default-features = false }
+ratatui = { version = "0.30", default-features = false, features = ["layout-cache", "std"] }
+tokio = { version = "1.53", default-features = false, features = ["macros", "rt", "signal", "sync", "time"], optional = true }
+unicode-segmentation = "1.12"
+unicode-width = "0.2"
+zbus = { version = "6.8", default-features = false, features = ["proxy", "service", "tokio"], optional = true }
+
+[dev-dependencies]
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+clap_complete = "4.6"
+clap_mangen = "0.3"
+insta = "1.49"
+tokio = { version = "1.53", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+
+[[bin]]
+name = "hdg-nm"
+required-features = ["system"]
+
+[[example]]
+name = "assets"
+required-features = ["system"]
+
+[[test]]
+name = "network_manager"
+required-features = ["system"]
+
+[[test]]
+name = "wifi"
+required-features = ["system"]
+
+[lints]
+workspace = true
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = "s"
+panic = "abort"
+strip = "symbols"
+
+[profile.dev.package.insta]
+opt-level = 3

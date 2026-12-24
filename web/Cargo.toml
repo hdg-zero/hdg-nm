@@ -1,0 +1,19 @@
+[package]
+name = "hdg-nm-web"
+version = "0.0.0"
+description = "Démonstration de hdg-nm dans le navigateur"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hdg-nm = { path = "..", default-features = false }
+ratatui = { version = "0.30", default-features = false }
+wasm-bindgen = "0.2"
+
+[lints]
+workspace = true
