@@ -1,7 +1,7 @@
 //! Client de test : pilote le vrai client `NetworkManager` et observe ses événements.
 
 // Chaque fichier de tests n'utilise qu'une partie de ces fonctions.
-#![allow(dead_code)]
+#![allow(dead_code, unreachable_pub)]
 
 use std::{
     process::Command as Process,

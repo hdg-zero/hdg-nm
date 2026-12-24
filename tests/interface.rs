@@ -143,7 +143,7 @@ fn rejoindre_un_reseau() {
     // Une phrase trop courte est signalée sans rien envoyer.
     scene.app.on_paste("court");
     scene.press(&[Key::Enter]);
-    assert!(scene.sent.is_empty());
+    assert_eq!(scene.sent, []);
     assert!(
         matches!(&scene.app.dialog, Some(Dialog::Prompt(p)) if p.error.is_some()),
         "erreur affichée"
@@ -343,6 +343,11 @@ impl Random {
         self.0 ^= self.0 << 17;
         self.0 % limit
     }
+
+    fn pick<T: Copy>(&mut self, choices: &[T]) -> T {
+        let index = self.below(choices.len() as u64);
+        choices[usize::try_from(index).expect("indice petit")]
+    }
 }
 
 /// Des milliers d'entrées quelconques, à des tailles quelconques, sans jamais paniquer.
@@ -390,11 +395,11 @@ fn entrees_aleatoires() {
                 }
                 2 => scene.app.on_paste("192.0.2.1/24 é\u{1b}[31m"),
                 3..=6 => {
-                    let letter = LETTERS[random.below(LETTERS.len() as u64) as usize];
+                    let letter = random.pick(LETTERS);
                     scene.press(&[Key::Char(letter)]);
                 }
                 _ => {
-                    let key = KEYS[random.below(KEYS.len() as u64) as usize];
+                    let key = random.pick(KEYS);
                     scene.press(&[key]);
                 }
             }

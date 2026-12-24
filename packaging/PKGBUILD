@@ -1,0 +1,55 @@
+# Maintainer: hdg-zero <hdg-zero@pm.me>
+pkgname=hdg-nm-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Interface NetworkManager en mode texte, alternative à nmtui"
+arch=('x86_64' 'aarch64')
+url="https://github.com/hdg-zero/hdg-nm"
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'networkmanager')
+makedepends=('cargo' 'git')
+optdepends=('ttf-jetbrains-mono-nerd: icônes de l'\''interface'
+            'polkit: autorisation des modifications')
+provides=('hdg-nm')
+conflicts=('hdg-nm')
+# Le profil de publication applique déjà la LTO et retire les symboles.
+options=('!lto' '!debug')
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$pkgname"
+  local version
+  version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+  printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+  cargo run --frozen --example assets -- man dist
+  cargo run --frozen --example assets -- completions dist
+}
+
+check() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo test --frozen --lib --test interface
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 target/release/hdg-nm -t "$pkgdir/usr/bin"
+  install -Dm644 dist/hdg-nm.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 dist/hdg-nm.bash "$pkgdir/usr/share/bash-completion/completions/hdg-nm"
+  install -Dm644 dist/_hdg-nm -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 dist/hdg-nm.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

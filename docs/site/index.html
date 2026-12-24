@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hdg-nm, NetworkManager en mode texte</title>
+<meta name="description" content="Alternative à nmtui pour Arch Linux : Wi-Fi, profils et appareils au clavier ou à la souris. Démonstration interactive dans le navigateur.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/jetbrains-mono-nerd-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="bandeau">
+  <a class="marque" href="#demo">hdg-nm</a>
+  <nav aria-label="Sections">
+    <a href="#installer">Installer</a>
+    <a href="#raccourcis">Raccourcis</a>
+    <a href="#fonctionnement">Fonctionnement</a>
+    <a href="https://github.com/hdg-zero/hdg-nm">Code source</a>
+  </nav>
+</header>
+
+<main>
+<section id="demo">
+  <h1>Le réseau de votre machine, dans un terminal</h1>
+  <p class="intro">hdg-nm remplace nmtui : Wi-Fi, profils et appareils sur un seul écran, au clavier ou à la souris. Ce terminal exécute la véritable interface, reliée à un réseau fictif.</p>
+
+  <div class="scenarios" role="group" aria-label="Scénarios de démonstration">
+    <button type="button" data-scenario="rejoindre">Rejoindre un réseau</button>
+    <button type="button" data-scenario="refus">Corriger un mot de passe</button>
+    <button type="button" data-scenario="adresse">Fixer une adresse IP</button>
+    <button type="button" data-scenario="partage">Partager par code QR</button>
+    <button type="button" data-scenario="radio">Couper le Wi-Fi</button>
+  </div>
+
+  <div class="terminal" id="terminal">
+    <img id="capture" src="captures/wifi.svg" width="952" height="560" alt="Vue Wi-Fi de hdg-nm : liste des réseaux à portée, détail de la connexion active et débit en direct.">
+    <pre id="ecran" aria-hidden="true" hidden></pre>
+    <textarea id="saisie" aria-label="Démonstration de hdg-nm. Taper pour piloter l'interface, Échap pour en sortir." autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="none" hidden></textarea>
+  </div>
+  <p id="etat" class="etat" role="status">Cliquer dans le terminal pour prendre la main. Échap rend le clavier à la page.</p>
+</section>
+
+<section id="installer">
+  <h2>Installer sur Arch Linux</h2>
+  <div class="colonnes">
+    <div>
+      <h3>Paquet</h3>
+      <pre class="code"><code>git clone https://github.com/hdg-zero/hdg-nm
+cd hdg-nm/packaging
+makepkg -si</code></pre>
+      <p>Installe le programme, sa page de manuel et les complétions bash, zsh et fish.</p>
+    </div>
+    <div>
+      <h3>Binaire seul</h3>
+      <pre class="code"><code>cargo install --locked --git \
+  https://github.com/hdg-zero/hdg-nm hdg-nm</code></pre>
+      <p>NetworkManager doit être actif : <code>systemctl enable --now NetworkManager</code>. Une police Nerd Font fournit les icônes ; sans elle, lancer <code>hdg-nm --simple</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="raccourcis">
+  <h2>Raccourcis</h2>
+  <p>Presser une touche ci-dessous l'envoie au terminal de démonstration. La liste vient du code du programme.</p>
+  <div class="filtres">
+    <input id="recherche" type="search" placeholder="Chercher une action ou une touche" aria-label="Chercher un raccourci">
+    <div role="group" aria-label="Vue">
+      <button type="button" data-vue="" aria-pressed="true">Toutes</button>
+      <button type="button" data-vue="Wi-Fi" aria-pressed="false">Wi-Fi</button>
+      <button type="button" data-vue="Connexions" aria-pressed="false">Connexions</button>
+      <button type="button" data-vue="Appareils" aria-pressed="false">Appareils</button>
+      <button type="button" data-vue="fenetre" aria-pressed="false">Fenêtres</button>
+    </div>
+  </div>
+  <ul id="touches" class="touches"></ul>
+  <p id="aucun" hidden>Aucun raccourci ne correspond.</p>
+</section>
+
+<section id="fonctionnement">
+  <h2>Ce qui se passe quand on presse Entrée</h2>
+  <p>L'interface ne modifie rien elle-même : elle émet des commandes et réagit à ce que NetworkManager publie. Suivre une connexion à un nouveau réseau, étape par étape, ou choisir un bloc pour son rôle.</p>
+  <div class="etapes">
+    <button type="button" id="precedent">Précédent</button>
+    <button type="button" id="suivant">Suivant</button>
+    <span id="rang" class="rang"></span>
+  </div>
+  <div class="schema">
+    <div class="defile"><svg id="schema" viewBox="0 0 920 330" role="group" aria-label="Schéma des composants"></svg></div>
+    <div class="legende" aria-live="polite">
+      <h3 id="bloc"></h3>
+      <p id="role"></p>
+      <p><a id="fichier"></a></p>
+    </div>
+  </div>
+</section>
+
+<section id="mesures">
+  <h2>Discret au repos</h2>
+  <p>Mesures du binaire publié face à nmtui, sur la même machine et le même NetworkManager 1.58.1.</p>
+  <dl class="mesures">
+    <div><dt>Mémoire résidente</dt><dd>4,7 Mo</dd><dd class="contre">nmtui : 11,2 Mo</dd></div>
+    <div><dt>Réveils du processeur en 15 s, sans connexion active</dt><dd>0</dd><dd class="contre">Une connexion active ajoute une lecture des compteurs par seconde</dd></div>
+    <div><dt>Taille du binaire</dt><dd>2,2 Mo</dd><dd class="contre">Aucune bibliothèque à installer en plus de la glibc</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <a href="https://github.com/hdg-zero/hdg-nm/blob/main/docs/utilisation.md">Guide d'utilisation</a>
+  <a href="https://github.com/hdg-zero/hdg-nm/blob/main/docs/architecture.md">Architecture</a>
+  <a href="https://github.com/hdg-zero/hdg-nm/blob/main/CHANGELOG.md">Historique</a>
+  <span>Licence MIT</span>
+</footer>
+</body>
+</html>

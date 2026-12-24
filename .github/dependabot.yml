@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Une seule PR groupée par mois et par écosystème ; les failles sont traitées à part.
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      dependances: { patterns: ["*"] }
+    commit-message: { prefix: "chore(deps)" }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+    commit-message: { prefix: "ci(deps)" }
