@@ -12,6 +12,7 @@ rm -rf "$output"
 mkdir -p "$output"
 cp -r docs/site/. "$output/"
 cp -r docs/captures "$output/captures"
+cp data/hdg-nm.svg "$output/icone.svg"
 wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-dir "$output/demo" \
   "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/hdg_nm_web.wasm"
 echo "Site prêt : python3 -m http.server --directory $output"

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="data/hdg-nm.svg" alt="Icône de hdg-nm" width="96">
+
 # hdg-nm
 
 **NetworkManager en fenêtre et en mode texte : une alternative à `nmtui`, rapide et agréable, pour Arch Linux.**
@@ -79,7 +81,7 @@ hdg-nm --vue connexions    # directement sur les profils
 hdg-nm ui --demo           # réseau fictif, rien n'est modifié
 ```
 
-Dans la fenêtre, <kbd>↓</kbd> entre dans la liste, <kbd>Espace</kbd> connecte ou déconnecte, <kbd>⏎</kbd> ouvre le détail et <kbd>Échap</kbd> revient en arrière. Dans le mode texte :
+Dans la fenêtre, <kbd>1</kbd> à <kbd>4</kbd> changent de vue, <kbd>↓</kbd> entre dans la liste, <kbd>Espace</kbd> connecte ou déconnecte, <kbd>⏎</kbd> ouvre le détail et <kbd>Échap</kbd> revient en arrière. Dans le mode texte :
 
 | Touche | Action | Touche | Action |
 |:---:|:---|:---:|:---|
