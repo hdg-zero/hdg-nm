@@ -6,8 +6,8 @@
 use std::fmt::Write as _;
 
 use super::protocol::{
-    self, Create, Detail, EditorField, EditorSection, Group, Item, ProfileActions, PromptField,
-    Request, Section, Series, State, Status, Wifi,
+    self, Create, Detail, EditorField, EditorSection, Group, Item, Place, ProfileActions,
+    PromptField, Request, Section, Series, State, Status, Wifi,
 };
 use crate::{
     app::{
@@ -20,7 +20,7 @@ use crate::{
     format::{ago, rate},
     input::TextInput,
     message::{Command, Event, Level},
-    model::{Connectivity, Device, Id, Kind, Phase, Profile, Security, Snapshot, Ssid},
+    model::{Connectivity, Id, Kind, Phase, Profile, Security, Snapshot, Ssid},
 };
 
 #[derive(Debug, Default)]
@@ -181,6 +181,7 @@ impl Session {
         let mut state = State {
             ready: app.snapshot.is_some() || app.unavailable.is_some(),
             unavailable: app.unavailable.clone(),
+            program: env!("CARGO_PKG_VERSION"),
             scanning: app.scanning,
             dialog: app.dialog.as_ref().and_then(dialog),
             notice: app.notice.as_ref().map(|notice| protocol::Notice {
@@ -225,51 +226,65 @@ impl Session {
                 .iter()
                 .any(|n| profile.ssid.as_ref() == Some(&n.ssid))
         };
-        let (mut connected, mut known, mut around) = (Vec::new(), Vec::new(), Vec::new());
+        let mut groups = [
+            (Place::Wifi, "Connecté", false),
+            (Place::Wifi, "Réseaux connus", false),
+            (Place::Wifi, "À proximité", false),
+            (Place::Wifi, "Hors de portée", true),
+            (Place::Wired, "Connecté", false),
+            (Place::Wired, "Profils", false),
+            // Créées par d'autres programmes (conteneurs, machines virtuelles).
+            (Place::Wired, "Interfaces virtuelles", true),
+            (Place::Vpn, "Connecté", false),
+            (Place::Vpn, "Tunnels", false),
+        ]
+        .map(|(place, title, folded)| Group {
+            place,
+            title,
+            folded,
+            items: Vec::new(),
+        });
+        let mut put = |place: Place, title: &str, item: Item| {
+            let group = groups
+                .iter_mut()
+                .find(|group| group.place == place && group.title == title);
+            debug_assert!(group.is_some(), "groupe inconnu : {title}");
+            if let Some(group) = group {
+                group.items.push(item);
+            }
+        };
         for network in &snapshot.networks {
-            let group = match (network.phase, &network.profile) {
-                (Phase::Idle, None) => &mut around,
-                (Phase::Idle, Some(_)) => &mut known,
-                _ => &mut connected,
+            let title = match (network.phase, &network.profile) {
+                (Phase::Idle, None) => "À proximité",
+                (Phase::Idle, Some(_)) => "Réseaux connus",
+                _ => "Connecté",
             };
-            group.push(self.item(Row::Network(network)));
+            put(Place::Wifi, title, self.item(Row::Network(network)));
         }
-        let (mut wired, mut tunnels, mut others) = (Vec::new(), Vec::new(), Vec::new());
-        let (mut far, mut virtuals) = (Vec::new(), Vec::new());
         for profile in &snapshot.profiles {
             // Le réseau à portée représente déjà son profil.
             if snapshot.networks.iter().any(|n| n.profile == profile.id) {
                 continue;
             }
-            let group = match (profile.kind, profile.phase) {
-                // Créés par d'autres programmes (conteneurs, machines virtuelles).
-                (Kind::Bridge | Kind::Tun | Kind::Other, _) => &mut virtuals,
-                (_, phase) if phase != Phase::Idle => &mut connected,
-                (Kind::Ethernet, _) => &mut wired,
-                (Kind::WireGuard | Kind::Vpn, _) => &mut tunnels,
-                (Kind::Wifi, _) if !near(profile) => &mut far,
-                _ => &mut others,
+            let place = match profile.kind {
+                Kind::Wifi => Place::Wifi,
+                Kind::WireGuard | Kind::Vpn => Place::Vpn,
+                _ => Place::Wired,
             };
-            group.push(self.item(Row::Profile(profile)));
+            let title = match (profile.kind, place) {
+                (Kind::Bridge | Kind::Tun | Kind::Other, _) => "Interfaces virtuelles",
+                _ if profile.phase != Phase::Idle => "Connecté",
+                (_, Place::Wifi) if near(profile) => "Réseaux connus",
+                (_, Place::Wifi) => "Hors de portée",
+                (_, Place::Wired) => "Profils",
+                (_, Place::Vpn) => "Tunnels",
+            };
+            put(place, title, self.item(Row::Profile(profile)));
         }
-        [
-            ("Connectés", false, connected),
-            ("Réseaux connus", false, known),
-            ("Filaire", false, wired),
-            ("VPN", false, tunnels),
-            ("À proximité", false, around),
-            ("Autres profils", false, others),
-            ("Hors de portée", true, far),
-            ("Interfaces virtuelles", true, virtuals),
-        ]
-        .into_iter()
-        .filter(|(.., items)| !items.is_empty())
-        .map(|(title, folded, items)| Group {
-            title,
-            folded,
-            items,
-        })
-        .collect()
+        groups
+            .into_iter()
+            .filter(|group| !group.items.is_empty())
+            .collect()
     }
 
     fn item(&self, row: Row<'_>) -> Item {
@@ -278,19 +293,25 @@ impl Session {
             Row::Profile(p) => (p.kind, p.name.clone(), p.phase),
             Row::Device(d) => (d.kind, d.interface.clone(), d.phase),
         };
+        let access = self.restriction(row, phase);
+        let (strength, bars) = match row {
+            Row::Network(n) => (Some(n.strength), Some(n.bars())),
+            _ => (None, None),
+        };
         Item {
             id: encode(&row.key()),
             kind: slug(kind),
             name,
-            detail: if phase.is_transient() {
-                format!("{}…", phase.label())
-            } else {
-                self.description(row)
+            caption: caption(row),
+            detail: self.description(row),
+            limited: access.is_some(),
+            state: match phase {
+                Phase::Idle => String::new(),
+                Phase::Active => access.unwrap_or(phase.label()).to_owned(),
+                _ => format!("{}…", phase.label()),
             },
-            bars: match row {
-                Row::Network(n) => Some(n.bars()),
-                _ => None,
-            },
+            strength,
+            bars,
             locked: matches!(row, Row::Network(n) if n.profile.is_none()
                 && (n.security.needs_password() || n.security == Security::Enterprise)),
             status: match phase {
@@ -299,7 +320,44 @@ impl Session {
                 _ => Status::Busy,
             },
             action: self.action(row, phase),
+            metrics: self.metrics(row, phase),
         }
+    }
+
+    /// Accès incomplet à Internet, si la ligne porte la route par défaut.
+    fn restriction(&self, row: Row<'_>, phase: Phase) -> Option<&'static str> {
+        let snapshot = self.app.snapshot.as_ref()?;
+        let active = match row {
+            Row::Network(n) => &n.active,
+            Row::Profile(p) => &p.active,
+            Row::Device(d) => &d.active,
+        };
+        let device = snapshot.primary()?;
+        if phase != Phase::Active || active.is_none() || device.active != *active {
+            return None;
+        }
+        match snapshot.connectivity {
+            Connectivity::Portal => Some("Portail captif à valider"),
+            Connectivity::Limited | Connectivity::None => Some("Sans Internet"),
+            Connectivity::Full | Connectivity::Unknown => None,
+        }
+    }
+
+    fn metrics(&self, row: Row<'_>, phase: Phase) -> Vec<(&'static str, String)> {
+        let facts = match row {
+            Row::Device(device) => facts::device_facts(device),
+            _ if phase != Phase::Active => return Vec::new(),
+            Row::Network(network) => facts::network_facts(&self.app, network).0,
+            Row::Profile(profile) => facts::profile_facts(&self.app, profile).0,
+        };
+        facts
+            .into_iter()
+            .filter(|(_, label, value)| {
+                ["IPv4", "Passerelle", "DNS", "Débit", "Lien", "MAC"].contains(label)
+                    && !value.is_empty()
+            })
+            .map(|(_, label, value)| (label, value))
+            .collect()
     }
 
     fn action(&self, row: Row<'_>, phase: Phase) -> Option<&'static str> {
@@ -334,60 +392,26 @@ impl Session {
         }
     }
 
-    /// Seconde ligne d'un élément au repos ou connecté.
     fn description(&self, row: Row<'_>) -> String {
-        let snapshot = self.app.snapshot.as_ref();
-        let online = |device: Option<&Device>| {
-            let connectivity = snapshot.map(|s| s.connectivity).unwrap_or_default();
-            device
-                .filter(|d| d.primary)
-                .and_then(|_| match connectivity {
-                    Connectivity::Portal => Some("Portail captif à valider".to_owned()),
-                    Connectivity::Limited | Connectivity::None => Some("Sans Internet".to_owned()),
-                    Connectivity::Full | Connectivity::Unknown => None,
-                })
-        };
         match row {
-            Row::Network(n) => {
-                let device = snapshot.and_then(|s| s.devices.iter().find(|d| d.id == n.device));
-                online(device.filter(|_| n.phase == Phase::Active)).unwrap_or_else(|| {
-                    let security = match n.security {
-                        Security::Wep => "WEP, non pris en charge",
-                        security => security.label(),
-                    };
-                    join(&[n.band(), security])
-                })
+            Row::Network(n) if n.security == Security::Wep => "WEP, non pris en charge".into(),
+            Row::Network(n) => n.security.label().into(),
+            Row::Profile(p) if p.kind == Kind::Wifi && p.phase == Phase::Idle => {
+                match ago(self.app.now, p.timestamp) {
+                    never if p.timestamp == 0 => format!("{never} utilisé"),
+                    when => format!("Utilisé {}", when.to_lowercase()),
+                }
             }
             Row::Profile(p) => {
-                let device = snapshot.and_then(|s| {
-                    s.devices
-                        .iter()
-                        .find(|d| d.active.is_some() && d.active == p.active)
-                });
-                online(device).unwrap_or_else(|| match p.kind {
-                    Kind::Wifi if p.phase == Phase::Idle => match ago(self.app.now, p.timestamp) {
-                        never if p.timestamp == 0 => format!("{never} utilisé"),
-                        when => format!("Utilisé {}", when.to_lowercase()),
-                    },
-                    kind if p.phase == Phase::Idle => {
-                        let missing =
-                            kind == Kind::Ethernet && snapshot.is_some_and(|s| !can_use_wire(s, p));
-                        let state = if missing { "Câble débranché" } else { "" };
-                        let interface = if p.interface == p.name {
-                            ""
-                        } else {
-                            &p.interface
-                        };
-                        join(&[kind.label(), interface, state])
-                    }
-                    kind => {
-                        let devices = p.devices.join(", ");
-                        let devices = if devices == p.name { "" } else { &devices };
-                        join(&[kind.label(), devices])
-                    }
-                })
+                let snapshot = self.app.snapshot.as_ref();
+                let unplugged = p.kind == Kind::Ethernet
+                    && p.phase == Phase::Idle
+                    && snapshot.is_some_and(|s| !can_use_wire(s, p));
+                let label = p.kind.label();
+                join(&[label, if unplugged { "Câble débranché" } else { "" }])
             }
-            Row::Device(d) => join(&[d.kind.label(), d.state()]),
+            Row::Device(d) if d.phase == Phase::Idle => join(&[d.kind.label(), d.state()]),
+            Row::Device(d) => join(&[d.kind.label(), &d.connection]),
         }
     }
 
@@ -430,13 +454,15 @@ impl Session {
         })
         .filter(|section| !section.rows.is_empty())
         .collect();
-        let state = facts
-            .iter()
-            .find(|(topic, ..)| *topic == Topic::State)
-            .map_or_else(String::new, |(_, _, value)| value.clone());
+        let mut item = self.item(row);
+        if let (true, Some((_, _, state))) = (
+            item.state.is_empty(),
+            facts.iter().find(|(topic, ..)| *topic == Topic::State),
+        ) {
+            item.state.clone_from(state);
+        }
         Detail {
-            item: self.item(row),
-            state,
+            item,
             profile: profile.map(|p| ProfileActions {
                 autoconnect: p.autoconnect,
                 shareable: p.kind == Kind::Wifi,
@@ -502,6 +528,31 @@ fn summary(snapshot: &Snapshot) -> String {
             "Connecté, sans accès à Internet".into()
         }
         None => "Déconnecté".into(),
+    }
+}
+
+/// Repère technique d'une ligne. Une interface qui porte le nom du profil n'apprend rien.
+fn caption(row: Row<'_>) -> String {
+    match row {
+        Row::Network(n) => {
+            let channel = n
+                .channel()
+                .map_or_else(String::new, |channel| format!("canal {channel}"));
+            join(&[n.band(), &channel])
+        }
+        Row::Profile(p) => {
+            let interface = if p.devices.is_empty() {
+                p.interface.clone()
+            } else {
+                p.devices.join(", ")
+            };
+            if interface == p.name {
+                String::new()
+            } else {
+                interface
+            }
+        }
+        Row::Device(d) => d.driver.clone(),
     }
 }
 
@@ -673,7 +724,7 @@ fn decode(id: &str) -> Option<RowKey> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::Network;
+    use crate::model::{Device, Network};
 
     #[test]
     fn identifiants_reversibles() {

@@ -6,10 +6,10 @@ Item {
     id: root
 
     property string text: ""
-    property int size: Theme.fontSizeMedium
+    property int size: 16
     property color color: Theme.textSecondary
 
-    implicitWidth: Math.ceil(size * 1.3)
+    implicitWidth: Math.ceil(size * 1.25)
     implicitHeight: implicitWidth
     Accessible.ignored: true
 
@@ -17,12 +17,8 @@ Item {
         anchors.centerIn: parent
         text: root.text
         color: root.color
-        font.family: Theme.iconFontFamily
+        font.family: Theme.monoFontFamily
         font.pixelSize: root.size
         textFormat: Text.PlainText
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType }
-        }
     }
 }

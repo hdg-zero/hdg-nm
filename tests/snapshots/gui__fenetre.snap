@@ -7,22 +7,58 @@ expression: state
     {
       "action": "Déconnecter",
       "bars": null,
-      "detail": "Wi-Fi · Connecté",
+      "caption": "iwlwifi",
+      "detail": "Wi-Fi · Atelier",
       "id": "device:/demo/device/wlan0",
       "kind": "wifi",
+      "limited": false,
       "locked": false,
+      "metrics": [
+        [
+          "IPv4",
+          "192.0.2.24/24"
+        ],
+        [
+          "Passerelle",
+          "192.0.2.1"
+        ],
+        [
+          "DNS",
+          "192.0.2.1"
+        ],
+        [
+          "Lien",
+          "866 Mbit/s"
+        ],
+        [
+          "MAC",
+          "02:00:00:00:00:01"
+        ]
+      ],
       "name": "wlan0",
-      "status": "active"
+      "state": "Connecté",
+      "status": "active",
+      "strength": null
     },
     {
       "action": null,
       "bars": null,
+      "caption": "r8169",
       "detail": "Ethernet · Câble débranché",
       "id": "device:/demo/device/enp3s0",
       "kind": "ethernet",
+      "limited": false,
       "locked": false,
+      "metrics": [
+        [
+          "MAC",
+          "02:00:00:00:00:02"
+        ]
+      ],
       "name": "enp3s0",
-      "status": "idle"
+      "state": "",
+      "status": "idle",
+      "strength": null
     }
   ],
   "dialog": null,
@@ -33,15 +69,38 @@ expression: state
         {
           "action": "Déconnecter",
           "bars": 4,
-          "detail": "5 GHz · WPA2/3",
+          "caption": "5 GHz · canal 36",
+          "detail": "WPA2/3",
           "id": "network:wlan0:4174656c696572",
           "kind": "wifi",
+          "limited": false,
           "locked": false,
+          "metrics": [
+            [
+              "IPv4",
+              "192.0.2.24/24"
+            ],
+            [
+              "Passerelle",
+              "192.0.2.1"
+            ],
+            [
+              "DNS",
+              "192.0.2.1"
+            ],
+            [
+              "Débit",
+              "866 Mbit/s"
+            ]
+          ],
           "name": "Atelier",
-          "status": "active"
+          "state": "Connecté",
+          "status": "active",
+          "strength": 88
         }
       ],
-      "title": "Connectés"
+      "place": "wifi",
+      "title": "Connecté"
     },
     {
       "folded": false,
@@ -49,102 +108,102 @@ expression: state
         {
           "action": "Connecter",
           "bars": 2,
-          "detail": "2,4 GHz · WPA2",
+          "caption": "2,4 GHz · canal 1",
+          "detail": "WPA2",
           "id": "network:wlan0:436166c3a920647520506f7274",
           "kind": "wifi",
+          "limited": false,
           "locked": false,
+          "metrics": [],
           "name": "Café du Port",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 47
         }
       ],
+      "place": "wifi",
       "title": "Réseaux connus"
     },
     {
       "folded": false,
       "items": [
         {
-          "action": null,
-          "bars": null,
-          "detail": "Ethernet · enp3s0 · Câble débranché",
-          "id": "profile:/demo/profile/Bureau filaire",
-          "kind": "ethernet",
-          "locked": false,
-          "name": "Bureau filaire",
-          "status": "idle"
-        }
-      ],
-      "title": "Filaire"
-    },
-    {
-      "folded": false,
-      "items": [
-        {
-          "action": "Connecter",
-          "bars": null,
-          "detail": "WireGuard",
-          "id": "profile:/demo/profile/wg-bureau",
-          "kind": "vpn",
-          "locked": false,
-          "name": "wg-bureau",
-          "status": "idle"
-        }
-      ],
-      "title": "VPN"
-    },
-    {
-      "folded": false,
-      "items": [
-        {
           "action": "Connecter",
           "bars": 3,
-          "detail": "2,4 GHz · Ouvert",
+          "caption": "2,4 GHz · canal 6",
+          "detail": "Ouvert",
           "id": "network:wlan0:4269626c696f7468c3a8717565",
           "kind": "wifi",
+          "limited": false,
           "locked": false,
+          "metrics": [],
           "name": "Bibliothèque",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 64
         },
         {
           "action": "Connecter",
           "bars": 3,
-          "detail": "5 GHz · WPA3",
+          "caption": "5 GHz · canal 100",
+          "detail": "WPA3",
           "id": "network:wlan0:4d6169736f6e20646573206173736f63696174696f6e73",
           "kind": "wifi",
+          "limited": false,
           "locked": true,
+          "metrics": [],
           "name": "Maison des associations",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 71
         },
         {
           "action": "Configurer",
           "bars": 2,
-          "detail": "5 GHz · 802.1X",
+          "caption": "5 GHz · canal 60",
+          "detail": "802.1X",
           "id": "network:wlan0:656475726f616d",
           "kind": "wifi",
+          "limited": false,
           "locked": true,
+          "metrics": [],
           "name": "eduroam",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 58
         },
         {
           "action": "Connecter",
           "bars": 1,
-          "detail": "2,4 GHz · WPA2",
+          "caption": "2,4 GHz · canal 11",
+          "detail": "WPA2",
           "id": "network:wlan0:566f6973696e20647520646573737573",
           "kind": "wifi",
+          "limited": false,
           "locked": true,
+          "metrics": [],
           "name": "Voisin du dessus",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 33
         },
         {
           "action": null,
           "bars": 0,
-          "detail": "2,4 GHz · WEP, non pris en charge",
+          "caption": "2,4 GHz · canal 6",
+          "detail": "WEP, non pris en charge",
           "id": "network:wlan0:496d7072696d616e74652d3246",
           "kind": "wifi",
+          "limited": false,
           "locked": false,
+          "metrics": [],
           "name": "Imprimante-2F",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": 18
         }
       ],
+      "place": "wifi",
       "title": "À proximité"
     },
     {
@@ -153,15 +212,65 @@ expression: state
         {
           "action": "Connecter",
           "bars": null,
+          "caption": "",
           "detail": "Utilisé il y a 21 jours",
           "id": "profile:/demo/profile/Partage mobile",
           "kind": "wifi",
+          "limited": false,
           "locked": false,
+          "metrics": [],
           "name": "Partage mobile",
-          "status": "idle"
+          "state": "",
+          "status": "idle",
+          "strength": null
         }
       ],
+      "place": "wifi",
       "title": "Hors de portée"
+    },
+    {
+      "folded": false,
+      "items": [
+        {
+          "action": null,
+          "bars": null,
+          "caption": "enp3s0",
+          "detail": "Ethernet · Câble débranché",
+          "id": "profile:/demo/profile/Bureau filaire",
+          "kind": "ethernet",
+          "limited": false,
+          "locked": false,
+          "metrics": [],
+          "name": "Bureau filaire",
+          "state": "",
+          "status": "idle",
+          "strength": null
+        }
+      ],
+      "place": "wired",
+      "title": "Profils"
+    },
+    {
+      "folded": false,
+      "items": [
+        {
+          "action": "Connecter",
+          "bars": null,
+          "caption": "",
+          "detail": "WireGuard",
+          "id": "profile:/demo/profile/wg-bureau",
+          "kind": "vpn",
+          "limited": false,
+          "locked": false,
+          "metrics": [],
+          "name": "wg-bureau",
+          "state": "",
+          "status": "idle",
+          "strength": null
+        }
+      ],
+      "place": "vpn",
+      "title": "Tunnels"
     }
   ],
   "hostname": "archlinux",
@@ -169,10 +278,30 @@ expression: state
   "opened": {
     "action": "Déconnecter",
     "bars": 4,
-    "detail": "5 GHz · WPA2/3",
+    "caption": "5 GHz · canal 36",
+    "detail": "WPA2/3",
     "id": "network:wlan0:4174656c696572",
     "kind": "wifi",
+    "limited": false,
     "locked": false,
+    "metrics": [
+      [
+        "IPv4",
+        "192.0.2.24/24"
+      ],
+      [
+        "Passerelle",
+        "192.0.2.1"
+      ],
+      [
+        "DNS",
+        "192.0.2.1"
+      ],
+      [
+        "Débit",
+        "866 Mbit/s"
+      ]
+    ],
     "name": "Atelier",
     "profile": {
       "autoconnect": true,
@@ -266,6 +395,7 @@ expression: state
     ],
     "state": "Connecté",
     "status": "active",
+    "strength": 88,
     "traffic": {
       "received": {
         "label": "167,7 Ko/s",
@@ -287,6 +417,7 @@ expression: state
       }
     }
   },
+  "program": "[version]",
   "ready": true,
   "scanning": false,
   "summary": "Atelier · Internet",

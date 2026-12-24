@@ -13,9 +13,15 @@ AbstractButton {
     property string value: ""
 
     Layout.fillWidth: true
+    // Le survol déborde un peu du texte, qui reste aligné sur le titre du panneau.
+    Layout.leftMargin: -6
+    Layout.rightMargin: -6
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    padding: Theme.spacingSm
+    leftPadding: 6
+    rightPadding: 6
+    topPadding: 5
+    bottomPadding: 5
     Accessible.name: label + " : " + value
     Accessible.description: qsTr("Copier")
     onClicked: {
@@ -27,35 +33,36 @@ AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     background: Rectangle {
-        radius: Theme.radiusSmall
-        color: root.pressed ? Theme.active : root.hovered ? Theme.hover : "transparent"
-        border.width: root.visualFocus ? 2 : 0
-        border.color: Theme.accent
-    }
+        radius: 7
+        color: root.hovered ? Theme.hover : "transparent"
 
+        FocusRing {
+            radius: 7
+            visible: root.visualFocus
+        }
+    }
     contentItem: RowLayout {
-        spacing: Theme.spacingMd
+        spacing: Theme.spacingSm
 
         UiText {
             Layout.alignment: Qt.AlignTop
-            Layout.preferredWidth: 88
+            Layout.preferredWidth: 92
             text: root.label
-            secondary: true
+            muted: true
         }
         UiText {
             Layout.fillWidth: true
             text: root.value
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             font.features: ({ tnum: 1 })
-            lineHeight: 1.2
         }
         Glyph {
             Layout.alignment: Qt.AlignTop
-            implicitHeight: Theme.fontSizeMedium
+            implicitHeight: 15
             opacity: root.hovered || root.visualFocus || copied.running ? 1 : 0
-            size: 13
+            size: 12
             text: copied.running ? Glyphs.check : Glyphs.copy
-            color: copied.running ? Theme.success : Theme.textSecondary
+            color: copied.running ? Theme.success : Theme.textMuted
         }
     }
 }

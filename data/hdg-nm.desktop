@@ -1,7 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Réseau
-Name[en]=Network
+Name=hdg-nm
 GenericName=Gestionnaire réseau
 GenericName[en]=Network manager
 Comment=Se connecter au Wi-Fi et gérer les profils NetworkManager

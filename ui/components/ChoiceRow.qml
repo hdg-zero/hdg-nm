@@ -11,7 +11,9 @@ AbstractButton {
     property bool current: false
 
     Layout.fillWidth: true
-    implicitHeight: 38
+    implicitHeight: 30
+    leftPadding: 10
+    rightPadding: 8
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     Accessible.role: Accessible.RadioButton
@@ -21,28 +23,23 @@ AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     background: Rectangle {
-        radius: Theme.radiusSmall
-        color: root.pressed ? Theme.active : root.hovered ? Theme.hover : "transparent"
-        border.width: root.visualFocus ? 2 : 0
-        border.color: Theme.accent
+        radius: 7
+        color: root.hovered ? Theme.hover : "transparent"
 
-        SelectionLens {
-            anchors.fill: parent
-            radius: Theme.radiusSmall
-            shown: root.current
+        FocusRing {
+            radius: 7
+            visible: root.visualFocus
         }
     }
     contentItem: RowLayout {
         UiText {
             Layout.fillWidth: true
-            Layout.leftMargin: Theme.spacingMd
             text: root.text
             secondary: !root.current
         }
         Glyph {
-            Layout.rightMargin: Theme.spacingSm
             visible: root.current
-            size: 14
+            size: 13
             text: Glyphs.check
             color: Theme.accent
         }

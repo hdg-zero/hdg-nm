@@ -15,32 +15,33 @@ Pour apprendre en manipulant sans rien modifier : `hdg-nm ui --demo` pour la fen
 
 `hdg-nm ui` l'ouvre, ou la ramène au premier plan si elle l'est déjà. `hdg-nm ui --toggle` l'ouvre ou la ferme.
 
-<img src="captures/fenetre-liste.webp" width="32%" alt="Liste des connexions"> <img src="captures/fenetre-detail.webp" width="32%" alt="Page d'un réseau"> <img src="captures/fenetre-editeur.webp" width="32%" alt="Éditeur de profil">
+<img src="captures/fenetre-liste.webp" width="49%" alt="Vue Wi-Fi"> <img src="captures/fenetre-appareils.webp" width="49%" alt="Vue Appareils">
+<img src="captures/fenetre-detail.webp" width="49%" alt="Page d'un réseau"> <img src="captures/fenetre-editeur.webp" width="49%" alt="Éditeur de profil">
 
 ```mermaid
 flowchart LR
-  L[Liste] -- clic sur une ligne --> D[Détail<br>débit, adresses, réglages]
-  L -- Ajouter --> N[Nouveau profil]
-  L -- icône ordinateur --> O[Cet ordinateur<br>nom, appareils]
-  D -- Modifier --> E[Éditeur]
+  V[Vues<br>Wi-Fi, Filaire, VPN, Appareils] -- clic sur une ligne --> D[Détail<br>débit, adresses, réglages]
+  V -- Ajouter --> N[Nouveau profil] --> E[Éditeur]
+  D -- Modifier --> E
   D -- Partager --> Q[Code QR]
-  N --> E
-  O -- clic sur un appareil --> D
 ```
 
 | Touche | Action |
 |:---:|:---|
+| <kbd>1</kbd> à <kbd>4</kbd> | Changer de vue, dans l'ordre de la barre latérale |
 | <kbd>↓</kbd> <kbd>↑</kbd> <kbd>Tab</kbd> | Parcourir |
 | <kbd>Espace</kbd> | Connecter ou déconnecter la ligne |
 | <kbd>⏎</kbd> | Ouvrir le détail, activer un bouton, valider une saisie |
+| <kbd>e</kbd> <kbd>p</kbd> | Modifier, partager, dans le détail |
 | <kbd>F5</kbd> ou <kbd>Ctrl</kbd>+<kbd>R</kbd> | Rechercher les réseaux |
 | <kbd>Ctrl</kbd>+<kbd>N</kbd> | Ajouter un profil |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Enregistrer, dans l'éditeur |
 | <kbd>Échap</kbd> | Revenir en arrière, puis fermer |
 
-- Les réseaux enregistrés hors de portée et les interfaces créées par d'autres programmes (conteneurs, machines virtuelles) sont repliés en bas de la liste.
+- Les réseaux enregistrés hors de portée et les interfaces créées par d'autres programmes (conteneurs, machines virtuelles) sont repliés en bas de leur vue.
 - Un clic sur une information du détail la copie.
 - Un fichier WireGuard `.conf` glissé sur la fenêtre est importé.
+- Sous 760 pixels de large, la barre latérale se réduit à ses icônes : la fenêtre convient aussi à une demi-colonne.
 
 La suite de ce guide donne les touches du mode texte ; les mêmes actions sont dans les boutons de la fenêtre.
 
@@ -129,12 +130,10 @@ hl.window_rule({
     match = { class = "^hdg-nm$" },
     float = true,
     center = true,
-    -- Lève l'exclusion « no-blur-windows » : le fond en verre a besoin du flou.
-    no_blur = false,
 })
 ```
 
-Placer la règle après `no-blur-windows`. Sans flou dans le compositeur, `HDG_NM_OPAQUE=1` donne un fond plein.
+Le fond est noir et opaque, comme celui de hdg-disk : aucune règle de flou n'est nécessaire.
 
 ## Dépannage
 
@@ -143,7 +142,6 @@ Placer la règle après `no-blur-windows`. Sans flou dans le compositeur, `HDG_N
 | « NetworkManager ne répond pas » | service arrêté | `systemctl enable --now NetworkManager` ; hdg-nm reprend seul |
 | « Action refusée (polkit) » | session distante ou sans agent polkit | lancer un agent polkit, ou configurer une règle pour le groupe voulu |
 | « La fenêtre n'est pas installée » | binaire seul, sans le paquet | installer le paquet Arch, ou utiliser le mode texte |
-| Fond illisible derrière la fenêtre | pas de flou dans le compositeur | `HDG_NM_OPAQUE=1` |
 | Carrés à la place des icônes | police sans icônes Nerd Font | `hdg-nm --simple` |
 | Couleurs approximatives | terminal sans `COLORTERM=truecolor` | définir la variable si le terminal gère le 24 bits |
 | Aucune carte Wi-Fi | pilote ou micrologiciel absent | `ip link`, puis `journalctl -k -g firmware` |

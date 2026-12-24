@@ -35,65 +35,33 @@ Page {
         anchors.fill: parent
         spacing: 0
 
-        RowLayout {
-            Layout.fillWidth: true
+        PageTitle {
             Layout.margins: Theme.spacingLg
-            Layout.rightMargin: Theme.spacingXl
-            spacing: Theme.spacingSm
+            Layout.bottomMargin: 0
+            focus: true
+            title: root.editor?.title ?? ""
+            detail: root.editor?.leaving ? "" : qsTr("Ctrl+S enregistre, Échap revient")
+            parentTitle: qsTr("abandonner")
+            onReturned: Bridge.request("cancel")
 
-            IconButton {
-                focus: true
-                glyph: Glyphs.back
-                text: qsTr("Retour")
+            // Quitter avec des changements demande une confirmation.
+            UiText {
+                visible: root.editor?.leaving ?? false
+                text: qsTr("Abandonner les changements ?")
+                color: Theme.warning
+                Accessible.role: Accessible.AlertMessage
+            }
+            ActionButton {
+                visible: root.editor?.leaving ?? false
+                danger: true
+                text: qsTr("Abandonner")
                 onClicked: Bridge.request("cancel")
             }
-            UiText {
-                Layout.fillWidth: true
-                text: root.editor?.title ?? ""
-                font.pixelSize: Theme.fontSizeLarge
-                font.weight: Font.DemiBold
-                Accessible.role: Accessible.Heading
-            }
-            PillButton {
+            ActionButton {
                 primary: true
                 enabled: root.editor?.modified ?? false
                 text: qsTr("Enregistrer")
                 onClicked: root.save()
-            }
-        }
-
-        // Quitter avec des changements demande une confirmation.
-        Rectangle {
-            visible: root.editor?.leaving ?? false
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.spacingXl
-            Layout.rightMargin: Theme.spacingXl
-            Layout.bottomMargin: Theme.spacingMd
-            implicitHeight: leaving.implicitHeight + 2 * Theme.spacingSm
-            radius: Theme.radiusMedium
-            color: Theme.withAlpha(Theme.warning, 0.08)
-            border.width: 1
-            border.color: Theme.withAlpha(Theme.warning, 0.35)
-            Accessible.role: Accessible.AlertMessage
-            Accessible.name: message.text
-
-            RowLayout {
-                id: leaving
-                anchors.centerIn: parent
-                width: parent.width - 2 * Theme.spacingMd
-                spacing: Theme.spacingSm
-
-                UiText {
-                    id: message
-                    Layout.fillWidth: true
-                    text: qsTr("Abandonner les changements ?")
-                    color: Theme.warning
-                }
-                PillButton {
-                    danger: true
-                    text: qsTr("Abandonner")
-                    onClicked: Bridge.request("cancel")
-                }
             }
         }
 
@@ -105,11 +73,12 @@ Page {
             Repeater {
                 model: ScriptModel { values: (root.editor?.sections ?? []).map(section => section.title) }
 
-                Section {
+                Panel {
                     id: section
                     required property string modelData
 
                     title: modelData
+                    spacing: Theme.spacingMd
 
                     Repeater {
                         model: ScriptModel {
@@ -121,6 +90,7 @@ Page {
                             required property string modelData
                             key: modelData
                             field: root.fields[modelData] ?? null
+                            wide: root.width > 560
                             onAccepted: root.save()
                         }
                     }

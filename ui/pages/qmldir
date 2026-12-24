@@ -1,9 +1,14 @@
-NetworkList 1.0 NetworkList.qml
-NetworkRow 1.0 NetworkRow.qml
+Sidebar 1.0 Sidebar.qml
+Toolbar 1.0 Toolbar.qml
+NetworksPage 1.0 NetworksPage.qml
+MachinePage 1.0 MachinePage.qml
 DetailPage 1.0 DetailPage.qml
-ComputerPage 1.0 ComputerPage.qml
 EditorPage 1.0 EditorPage.qml
 EditorField 1.0 EditorField.qml
+ConnectionCard 1.0 ConnectionCard.qml
+NetworkRow 1.0 NetworkRow.qml
+StateBadge 1.0 StateBadge.qml
 PromptCard 1.0 PromptCard.qml
 ShareCard 1.0 ShareCard.qml
 AddCard 1.0 AddCard.qml
+Toast 1.0 Toast.qml

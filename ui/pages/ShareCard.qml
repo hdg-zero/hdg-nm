@@ -6,7 +6,7 @@ import "../services"
 import "../theme"
 
 // Partage d'un réseau : code QR lisible par un téléphone, et mot de passe à la demande.
-Card {
+Modal {
     id: root
 
     readonly property var current: Bridge.dialogKind === "share" ? Bridge.dialog : null
@@ -29,7 +29,7 @@ Card {
         Layout.alignment: Qt.AlignHCenter
         implicitWidth: 228
         implicitHeight: 228
-        radius: Theme.radiusMedium
+        radius: Theme.radiusCard
         color: Theme.textPrimary
         Accessible.role: Accessible.Graphic
         Accessible.name: qsTr("Code QR")
@@ -85,9 +85,8 @@ Card {
         }
     }
 
-    PillButton {
+    actions: ActionButton {
         id: close
-        Layout.alignment: Qt.AlignHCenter
         text: qsTr("Fermer")
         onClicked: root.dismissed()
     }

@@ -99,7 +99,10 @@ fn etat_de_reference() {
     let mut window = Window::new();
     let id = window.item("Atelier")["id"].clone();
     window.ask(&json!({ "method": "open", "id": id }));
-    let state = serde_json::to_string_pretty(&window.state()).expect("JSON");
+    let mut state = window.state();
+    assert_eq!(state["program"], env!("CARGO_PKG_VERSION"));
+    state["program"] = "[version]".into();
+    let state = serde_json::to_string_pretty(&state).expect("JSON");
     insta::assert_snapshot!("fenetre", state);
 }
 
@@ -114,10 +117,10 @@ fn attente_puis_etat() {
 #[test]
 fn chaque_ligne_est_rangee_une_fois() {
     let window = Window::new();
-    assert_eq!(window.group("Connectés"), ["Atelier"]);
+    assert_eq!(window.group("Connecté"), ["Atelier"]);
     assert_eq!(window.group("Réseaux connus"), ["Café du Port"]);
-    assert_eq!(window.group("Filaire"), ["Bureau filaire"]);
-    assert_eq!(window.group("VPN"), ["wg-bureau"]);
+    assert_eq!(window.group("Profils"), ["Bureau filaire"]);
+    assert_eq!(window.group("Tunnels"), ["wg-bureau"]);
     assert_eq!(window.group("Hors de portée"), ["Partage mobile"]);
     assert_eq!(window.group("À proximité").len(), 5);
 }
@@ -138,7 +141,7 @@ fn rejoindre_avec_un_mot_de_passe() {
     assert!(window.state()["dialog"].is_null());
     assert_eq!(window.item("Voisin du dessus")["status"], "busy");
     window.wait(4_000);
-    assert_eq!(window.group("Connectés"), ["Voisin du dessus"]);
+    assert_eq!(window.group("Connecté"), ["Voisin du dessus"]);
 }
 
 #[test]

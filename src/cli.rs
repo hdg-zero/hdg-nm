@@ -18,7 +18,7 @@ use crate::app::View;
     args_conflicts_with_subcommands = true,
     subcommand_value_name = "COMMANDE",
     help_template = "{about-with-newline}\nUsage : {usage}\n\nCommandes :\n{subcommands}\n\nOptions :\n{options}{after-help}",
-    after_help = "Variables d'environnement :\n  NO_COLOR        Désactive les couleurs du mode texte\n  HDG_NM_OPAQUE   À 1, donne un fond plein à la fenêtre"
+    after_help = "Variables d'environnement :\n  NO_COLOR        Désactive les couleurs du mode texte"
 )]
 pub struct Cli {
     #[command(subcommand)]

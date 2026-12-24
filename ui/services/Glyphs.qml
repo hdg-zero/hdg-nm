@@ -8,28 +8,34 @@ QtObject {
     readonly property string search: "\u{F0349}"
     readonly property string add: "\u{F0415}"
     readonly property string back: "\u{F0141}"
-    readonly property string forward: "\u{F0142}"
     readonly property string expand: "\u{F0140}"
-    readonly property string edit: "\u{F03EB}"
+    readonly property string collapse: "\u{F0143}"
+    readonly property string edit: "\u{F0CB6}"
     readonly property string check: "\u{F012C}"
-    readonly property string remove: "\u{F01B4}"
-    readonly property string warning: "\u{F0026}"
+    readonly property string remove: "\u{F0A7A}"
+    readonly property string warning: "\u{F002A}"
     readonly property string info: "\u{F02FD}"
-    readonly property string lock: "\u{F033E}"
+    readonly property string lock: "\u{F0341}"
     readonly property string offline: "\u{F0425}"
-    readonly property string computer: "\u{F0322}"
     readonly property string share: "\u{F0432}"
-    readonly property string show: "\u{F0208}"
-    readonly property string hide: "\u{F0209}"
+    readonly property string show: "\u{F06D0}"
+    readonly property string hide: "\u{F06D1}"
     readonly property string copy: "\u{F018F}"
     readonly property string receive: "\u{F0045}"
     readonly property string send: "\u{F005D}"
-    readonly property string file: "\u{F0220}"
+
+    // Vues de la barre latérale.
+    readonly property var views: ({
+        wifi: "\u{F05A9}",
+        wired: "\u{F0200}",
+        vpn: "\u{F0499}",
+        machine: "\u{F0322}"
+    })
 
     readonly property var kinds: ({
         wifi: "\u{F05A9}",
         ethernet: "\u{F0200}",
-        vpn: "\u{F099D}",
+        vpn: "\u{F0499}",
         vlan: "\u{F0317}",
         bridge: "\u{F0318}",
         modem: "\u{F011C}",

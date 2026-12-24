@@ -12,6 +12,7 @@ RowLayout {
 
     signal toggled()
 
+    Layout.fillWidth: true
     spacing: Theme.spacingMd
 
     ColumnLayout {
@@ -21,19 +22,16 @@ RowLayout {
         UiText {
             Layout.fillWidth: true
             text: root.title
-            font.pixelSize: Theme.fontSizeRegular
         }
         UiText {
             Layout.fillWidth: true
             text: root.detail
-            secondary: true
-            font.pixelSize: Theme.fontSizeTiny
+            muted: true
+            font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.Wrap
         }
     }
-
-    GlassSwitch {
-        Layout.alignment: Qt.AlignVCenter
+    Toggle {
         checked: root.checked
         Accessible.name: root.title
         onToggled: root.toggled()

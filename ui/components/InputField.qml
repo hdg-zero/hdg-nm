@@ -13,30 +13,30 @@ TextField {
     property bool faulty: false
 
     Layout.fillWidth: true
-    implicitHeight: 38
-    leftPadding: Theme.spacingMd
-    rightPadding: masked ? 42 : Theme.spacingMd
+    implicitHeight: 32
+    leftPadding: 10
+    rightPadding: masked ? 36 : 10
     echoMode: masked && !revealed ? TextInput.Password : TextInput.Normal
     inputMethodHints: masked ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : Qt.ImhNoPredictiveText
     selectByMouse: true
     color: Theme.textPrimary
-    placeholderTextColor: Theme.textDisabled
+    placeholderTextColor: Theme.textMuted
     selectionColor: Theme.accent
     selectedTextColor: Theme.accentInk
     font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontSizeRegular
+    font.pixelSize: Theme.fontSizeBody
 
     background: Rectangle {
-        radius: Theme.radiusSmall
-        color: Theme.fillSubtle
-        border.width: root.activeFocus ? 2 : 1
-        border.color: root.faulty ? Theme.danger : root.activeFocus ? Theme.accent : Theme.rim
+        radius: Theme.radiusControl
+        color: Theme.canvas
+        border.width: 1
+        border.color: root.faulty ? Theme.danger : root.activeFocus ? Theme.accent : Theme.lineStrong
     }
 
     IconButton {
         visible: root.masked
         anchors.right: parent.right
-        anchors.rightMargin: 3
+        anchors.rightMargin: 2
         anchors.verticalCenter: parent.verticalCenter
         glyph: root.revealed ? Glyphs.hide : Glyphs.show
         text: root.revealed ? qsTr("Masquer") : qsTr("Montrer")

@@ -71,7 +71,7 @@ sequenceDiagram
 - **Un seul cerveau.** `gui::Session` pilote le même `App` que le mode texte : questions, validation, reprise après un refus et messages sont identiques. Le QML ne contient aucune règle, seulement de la présentation.
 - **Un état complet à chaque fois.** La fenêtre remplace ce qu'elle affiche ; elle ne peut pas diverger. Un état identique au précédent n'est pas envoyé, donc rien n'est redessiné au repos.
 - **Pas de service.** Contrairement à hdg-bluetooth, dont l'agent répond aussi quand la fenêtre est fermée, NetworkManager fait déjà ce travail. Un processus fils suffit, sans socket ni unité systemd.
-- **Même matière que hdg-bluetooth.** `ui/theme` et les composants de base en viennent sans changement de valeur.
+- **Même apparence que hdg-disk.** `ui/theme` reprend les valeurs de son `theme.rs` : fond noir pur, hiérarchie portée par les bords, accent réservé aux états. L'icône partage son cadre et ses couleurs.
 
 ## Première connexion à un réseau
 
@@ -136,7 +136,7 @@ L'exécution tient sur un seul fil. Sans transition ni message affiché, aucune 
 | ratatui et crossterm | Rendu par différence, testable sans terminal |
 | zbus | D-Bus en Rust pur, sans libnm ni GLib |
 | tokio, un seul fil | Signaux, saisie et minuteries dans une même boucle |
-| Quickshell et QML | Déjà le socle de hdg-hyprland et de hdg-bluetooth : mêmes composants, même rendu |
+| Quickshell et QML | Déjà le socle de hdg-hyprland et de hdg-bluetooth : rien de plus à installer, et le client D-Bus reste un processus séparé |
 | wasm-bindgen | La documentation exécute la vraie interface |
 
 ## Tests

@@ -7,8 +7,8 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 ## [0.2.0] - 2026-12-24
 
 ### Ajouté
-- Fenêtre graphique, `hdg-nm ui` ou *Réseau* dans le menu, dans le style de hdg-bluetooth : liste des connexions, détail avec débit en direct, éditeur de profil, partage par code QR, appareils et nom de la machine.
-- `hdg-nm ui --toggle` pour un raccourci clavier, `--demo` pour un essai sans toucher au réseau, `HDG_NM_OPAQUE=1` pour un fond plein.
+- Fenêtre graphique, `hdg-nm ui` ou *hdg-nm* dans le menu, dans le style de hdg-disk : vues Wi-Fi, Filaire, VPN et Appareils, détail avec débit en direct, éditeur de profil, partage par code QR et nom de la machine.
+- `hdg-nm ui --toggle` pour un raccourci clavier, `--demo` pour un essai sans toucher au réseau.
 - Import d'un fichier WireGuard par glisser-déposer.
 - Icône et entrée de menu.
 

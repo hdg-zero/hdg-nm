@@ -8,15 +8,15 @@ import "../services"
 import "../theme"
 
 // Choix de la famille d'un nouveau profil.
-Card {
+Modal {
     id: root
 
-    title: qsTr("Ajouter")
+    title: qsTr("Ajouter un profil")
     onOpenChanged: if (open) choices.itemAt(0).forceActiveFocus()
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Theme.spacingSm
 
         Repeater {
             id: choices
@@ -34,7 +34,7 @@ Card {
                 Layout.fillWidth: true
                 focusPolicy: Qt.StrongFocus
                 hoverEnabled: true
-                padding: Theme.spacingMd
+                padding: 10
                 Accessible.name: modelData.title
                 Accessible.description: modelData.detail
                 onClicked: {
@@ -49,20 +49,16 @@ Card {
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
 
                 background: Rectangle {
-                    radius: Theme.radiusMedium
-                    color: choice.pressed ? Theme.active : choice.hovered ? Theme.hover : "transparent"
-
-                    SelectionLens {
-                        anchors.fill: parent
-                        radius: Theme.radiusMedium
-                        shown: choice.visualFocus
-                    }
+                    radius: Theme.radiusControl
+                    color: choice.hovered ? Theme.hover : Theme.canvas
+                    border.width: 1
+                    border.color: choice.visualFocus ? Theme.accent : Theme.line
                 }
                 contentItem: RowLayout {
                     spacing: Theme.spacingMd
 
                     Glyph {
-                        size: 22
+                        size: 17
                         text: Glyphs.kinds[choice.modelData.kind]
                     }
                     ColumnLayout {
@@ -71,14 +67,12 @@ Card {
 
                         UiText {
                             text: choice.modelData.title
-                            font.pixelSize: Theme.fontSizeRegular
-                            font.weight: Font.Medium
                         }
                         UiText {
                             Layout.fillWidth: true
                             text: choice.modelData.detail
                             secondary: true
-                            font.pixelSize: Theme.fontSizeTiny
+                            font.pixelSize: Theme.fontSizeSmall
                         }
                     }
                 }
@@ -86,8 +80,7 @@ Card {
         }
     }
 
-    PillButton {
-        Layout.alignment: Qt.AlignHCenter
+    actions: ActionButton {
         text: qsTr("Annuler")
         onClicked: root.dismissed()
     }

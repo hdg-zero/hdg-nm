@@ -77,7 +77,10 @@ pub struct State {
     pub unavailable: Option<String>,
     pub summary: String,
     pub hostname: String,
+    /// Version de `NetworkManager`.
     pub version: String,
+    /// Version de hdg-nm.
+    pub program: &'static str,
     pub wifi: Wifi,
     pub scanning: bool,
     pub groups: Vec<Group>,
@@ -95,8 +98,18 @@ pub struct Wifi {
     pub hardware: bool,
 }
 
+/// Vue de la barre latérale qui montre un groupe.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Place {
+    Wifi,
+    Wired,
+    Vpn,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Group {
+    pub place: Place,
     pub title: &'static str,
     /// Replié au départ : consulté rarement.
     pub folded: bool,
@@ -116,22 +129,31 @@ pub struct Item {
     pub id: String,
     pub kind: &'static str,
     pub name: String,
+    /// Repère technique : bande et canal, interface ou pilote.
+    pub caption: String,
+    /// Sécurité, type, ou raison qui empêche de se connecter.
     pub detail: String,
-    /// Force du signal, de 0 à 4.
+    /// Étape en cours ou état de la connexion ; vide au repos.
+    pub state: String,
+    /// Connecté, mais sans accès complet à Internet.
+    pub limited: bool,
+    /// Force du signal en pourcentage, et de 0 à 4.
+    pub strength: Option<u8>,
     pub bars: Option<u8>,
     /// Un mot de passe sera demandé.
     pub locked: bool,
     pub status: Status,
     /// Libellé du bouton principal ; absent si rien n'est possible.
     pub action: Option<&'static str>,
+    /// Valeurs à lire d'un coup d'œil : adresse, passerelle, débit.
+    pub metrics: Vec<(&'static str, String)>,
 }
 
-/// Page d'une ligne.
+/// Page d'une ligne. L'état y est toujours rempli.
 #[derive(Debug, Serialize)]
 pub struct Detail {
     #[serde(flatten)]
     pub item: Item,
-    pub state: String,
     /// Présent si un profil est enregistré.
     pub profile: Option<ProfileActions>,
     pub sections: Vec<Section>,

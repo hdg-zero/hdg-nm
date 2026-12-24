@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property var idle: ({
-        ready: false, unavailable: null, summary: "", hostname: "", version: "",
+        ready: false, unavailable: null, summary: "", hostname: "", version: "", program: "",
         wifi: { present: false, enabled: false, hardware: true },
         scanning: false, groups: [], devices: [], opened: null, dialog: null, notice: null
     })
@@ -21,9 +21,31 @@ Singleton {
     readonly property var opened: state.opened
     readonly property var dialog: state.dialog
     readonly property string dialogKind: dialog?.kind ?? ""
+    // Garde sa valeur pendant une relance du pont.
+    property string program: ""
     readonly property bool available: state.ready && state.unavailable === null
 
-    // Lignes de la liste et appareils, par identifiant.
+    // Ligne sans contenu, avant le premier état.
+    readonly property var blank: ({
+        name: "", kind: "other", caption: "", detail: "", state: "", limited: false,
+        strength: null, bars: null, locked: false, status: "idle", action: null, metrics: []
+    })
+
+    // Vues de la barre latérale, avec leur nombre de lignes.
+    readonly property var views: {
+        const count = place => groups.filter(group => group.place === place)
+            .reduce((total, group) => total + group.items.length, 0);
+        const views = [
+            { name: "wifi", title: qsTr("Wi-Fi"), count: count("wifi") },
+            { name: "wired", title: qsTr("Filaire"), count: count("wired") },
+            { name: "vpn", title: qsTr("VPN"), count: count("vpn") },
+            { name: "machine", title: qsTr("Appareils"), count: devices.length }
+        ];
+        // Sans carte Wi-Fi, la vue n'apparaît que s'il reste des profils à gérer.
+        return views.filter(view => view.name !== "wifi" || !available || wifi.present || view.count > 0);
+    }
+
+    // Lignes et appareils, par identifiant.
     readonly property var items: {
         const items = {};
         for (const list of [...groups.map(group => group.items), devices]) {
@@ -33,6 +55,8 @@ Singleton {
         }
         return items;
     }
+
+    onStateChanged: if (state.program !== "") program = state.program
 
     function request(method, params) {
         if (process.running) {

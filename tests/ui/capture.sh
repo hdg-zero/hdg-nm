@@ -4,9 +4,10 @@
 #   tests/ui/capture.sh DOSSIER [NOM[:TOUCHES]...]
 #
 # TOUCHES : suite de touches séparées par des virgules, au format de wtype (Down,Return). Une
-# touche précédée de « ^ » est combinée à Ctrl ; « =texte » saisit un texte.
+# touche précédée de « ^ » est combinée à Ctrl, « + » à Maj ; « =texte » saisit un texte.
 # Sans NOM, photographie chaque page, après avoir vérifié que la fenêtre s'ouvre, reste unique
 # et se ferme sans laisser de processus.
+# SIZE donne les dimensions de la fenêtre (1040x700 par défaut).
 # Demande sway, grim, wtype, quickshell et le programme compilé (HDG_NM, target/debug par défaut).
 # Échoue si l'interface signale une erreur.
 set -euo pipefail
@@ -19,12 +20,14 @@ complete=
 [ $# -gt 0 ] || set -- \
     liste \
     detail:Down,Return \
-    mot-de-passe:Down,Down,Down,Down,Down,Down,space \
-    editeur:Down,Down,Down,Return,Tab,Return \
-    partage:Down,Return,Tab,Tab,Tab,Return \
+    mot-de-passe:Down,Down,Down,Down,space \
+    editeur:2,Down,Return,e \
+    partage:Down,Return,p \
     ajout:^n \
-    ordinateur:Tab,Tab,Tab,Tab,Return
+    vpn:3 \
+    appareils:4
 mkdir -p "$out"
+IFS=x read -r width height <<<"${SIZE:-1040x700}"
 
 export HDG_NM_PROGRAM="${HDG_NM:-$here/target/debug/hdg-nm}" HDG_NM_DEMO="${HDG_NM_DEMO-1}"
 export XDG_RUNTIME_DIR; XDG_RUNTIME_DIR="$(mktemp -d)"
@@ -33,10 +36,9 @@ export LIBGL_ALWAYS_SOFTWARE=1 LC_ALL="${LC_ALL:-C.UTF-8}"
 trap 'kill $(jobs -p) 2>/dev/null || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
 
 cat >"$XDG_RUNTIME_DIR/config" <<CONF
-output HEADLESS-1 resolution 1080x1520 scale 2
-output HEADLESS-1 background #1c2733 solid_color
+output HEADLESS-1 resolution 2160x1480 scale 2
 default_border none
-for_window [app_id="hdg-nm"] floating enable, resize set 440 680, move position 50 40
+for_window [app_id="hdg-nm"] floating enable, resize set $width $height, move position 20 20
 CONF
 # Le paquet donne à sway une capacité que les conteneurs refusent ; une copie ne l'a pas.
 cp "$(command -v sway)" "$XDG_RUNTIME_DIR/sway"
@@ -76,6 +78,7 @@ for shot in "$@"; do
         for key in "${list[@]}"; do
             case "$key" in
                 ^*) arguments+=(-M ctrl -k "${key#^}" -m ctrl) ;;
+                +*) arguments+=(-M shift -k "${key#+}" -m shift) ;;
                 =*) arguments+=("${key#=}") ;;
                 *) arguments+=(-k "$key") ;;
             esac
@@ -85,7 +88,7 @@ for shot in "$@"; do
         wtype "${arguments[@]}" & typing=$!
         sleep "$(awk "BEGIN { print 1.6 + ${#list[@]} * 0.36 }")"
     fi
-    grim -g "50,40 440x680" "$out/$name.png"
+    grim -g "20,20 ${width}x$height" "$out/$name.png"
     [ -z "$typing" ] || wait "$typing"
     kill "$ui" 2>/dev/null || true
     wait "$ui" 2>/dev/null || true

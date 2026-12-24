@@ -6,18 +6,17 @@ import "../services"
 import "../theme"
 
 // Question posée au-dessus du reste : mot de passe, nom de la machine ou confirmation.
-Card {
+Modal {
     id: root
 
     readonly property var question: Bridge.dialogKind === "prompt" || Bridge.dialogKind === "confirm" ? Bridge.dialog : null
-    // Dernière question : la carte reste remplie pendant qu'elle s'efface.
+    // Dernière question : la fenêtre reste remplie pendant qu'elle s'efface.
     property var last: null
     readonly property bool confirms: last?.kind === "confirm"
 
     open: question !== null
     title: last?.title ?? ""
     text: last?.text ?? ""
-    glyph: confirms ? Glyphs.info : last?.id === "hostname" ? Glyphs.computer : Glyphs.lock
     onDismissed: Bridge.request("cancel")
 
     onQuestionChanged: {
@@ -87,28 +86,23 @@ Card {
     UiText {
         visible: root.last?.error != null
         Layout.fillWidth: true
-        Layout.topMargin: -Theme.spacingSm
-        horizontalAlignment: Text.AlignHCenter
         text: root.last?.error ?? ""
         color: Theme.danger
-        font.pixelSize: Theme.fontSizeTiny
+        font.pixelSize: Theme.fontSizeSmall
         wrapMode: Text.Wrap
         Accessible.role: Accessible.AlertMessage
     }
 
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        spacing: Theme.spacingSm
-
-        PillButton {
+    actions: [
+        ActionButton {
             text: root.confirms ? qsTr("Plus tard") : qsTr("Annuler")
             onClicked: root.dismissed()
-        }
-        PillButton {
+        },
+        ActionButton {
             id: accept
             primary: true
             text: root.last?.accept ?? ""
             onClicked: root.answer()
         }
-    }
+    ]
 }
