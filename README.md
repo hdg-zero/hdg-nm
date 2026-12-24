@@ -24,12 +24,9 @@
 - **Suivi en direct** : étapes de connexion, adresses, débit, accès à Internet.
 - **Clavier et souris**, chiffres AZERTY compris, dès 40 colonnes. La palette est celle de [hdg-hyprland](https://github.com/hdg-zero/hdg-hyprland).
 
-| | hdg-nm | nmtui |
-|:---|---:|---:|
-| Mémoire résidente | 4,7 Mo | 11,2 Mo |
-| Réveils en 15 s au repos, sans connexion active | 0 | non mesuré |
+Le programme occupe 4,7 Mo de mémoire, contre 11,2 Mo pour nmtui, et ne réveille pas le processeur au repos. Une connexion active ajoute une lecture des compteurs du noyau par seconde.
 
-<sub>Mesures dans un conteneur Arch Linux avec NetworkManager 1.58.1. Une connexion active ajoute une lecture des compteurs du noyau par seconde.</sub>
+<sub>Mesures dans un conteneur Arch Linux avec NetworkManager 1.58.1.</sub>
 
 ## Installer
 
