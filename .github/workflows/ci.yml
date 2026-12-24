@@ -58,5 +58,5 @@ jobs:
 
       - name: Scripts
         run: |
-          shellcheck tests/*.sh web/build.sh
+          shellcheck tests/*.sh web/build.sh packaging/build.sh
           node --check docs/site/site.js
