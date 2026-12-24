@@ -30,8 +30,8 @@ unwrap_used = "warn"
 
 [package]
 name = "hdg-nm"
-version = "0.1.0"
-description = "Interface NetworkManager en mode texte, alternative à nmtui"
+version = "0.2.0"
+description = "Gestionnaire NetworkManager en fenêtre et en mode texte, alternative à nmtui"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -50,6 +50,8 @@ system = [
   "dep:clap",
   "dep:crossterm",
   "dep:futures-util",
+  "dep:serde",
+  "dep:serde_json",
   "dep:tokio",
   "dep:zbus",
   "ratatui/crossterm",
@@ -61,6 +63,8 @@ crossterm = { version = "0.29", features = ["event-stream"], optional = true }
 futures-util = { version = "0.3", default-features = false, optional = true }
 qrcode = { version = "0.15", default-features = false }
 ratatui = { version = "0.30", default-features = false, features = ["layout-cache", "std"] }
+serde = { version = "1.0", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
 tokio = { version = "1.53", default-features = false, features = ["macros", "rt", "signal", "sync", "time"], optional = true }
 unicode-segmentation = "1.12"
 unicode-width = "0.2"
@@ -79,6 +83,10 @@ required-features = ["system"]
 
 [[example]]
 name = "assets"
+required-features = ["system"]
+
+[[test]]
+name = "gui"
 required-features = ["system"]
 
 [[test]]

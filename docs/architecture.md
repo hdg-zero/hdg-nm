@@ -6,8 +6,10 @@ Une version interactive de ce schéma, étape par étape, est sur le [site de d�
 
 ```mermaid
 flowchart LR
+  Q[ui/*.qml<br>fenêtre Quickshell]
   subgraph systeme [Système, fonctionnalité « system »]
     T[terminal.rs<br>touches, affichage]
+    S[gui<br>demandes et état en JSON]
     C[nm/mod.rs<br>client D-Bus]
     G[nm/agent.rs<br>agent de secrets]
   end
@@ -16,6 +18,9 @@ flowchart LR
     U[ui<br>rendu]
     D[demo.rs<br>NetworkManager simulé]
   end
+  Q <-- entrée et sortie standard --> S
+  S -- Request --> A
+  A -- State --> S
   T -- Key, Mouse --> A
   A -- Command --> C
   C -- Event --> A
@@ -34,10 +39,39 @@ Le flux est à sens unique. `App` reçoit des touches et des événements, se me
 | `message.rs` | `Command` et `Event`, seul vocabulaire entre l'interface et le système |
 | `app/` | État, dialogues, raccourcis (`keymap.rs` alimente aussi l'aide et le site) |
 | `draft.rs` | Champs de l'éditeur et leur validation |
-| `ui/` | Rendu, thème et glyphes |
+| `src/ui/` | Rendu du mode texte, thème et glyphes |
+| `gui/protocol.rs` | Demandes de la fenêtre et état qu'elle reçoit |
+| `gui/session.rs` | Traduction entre ce dialogue et `App`, sans entrée-sortie |
+| `gui/mod.rs` | Lancement de Quickshell et boucle de `hdg-nm bridge` |
+| `backend.rs` | Client D-Bus ou démonstration, commun aux deux interfaces |
+| `ui/` (racine) | Fenêtre QML : `theme`, `components`, `services`, `pages` |
 | `nm/snapshot.rs` | Objets D-Bus vers `Snapshot` |
 | `nm/settings.rs` | Réglages D-Bus vers `Draft`, et retour |
 | `wireguard.rs`, `share.rs` | Fichiers `wg-quick`, codes QR |
+
+## La fenêtre
+
+```mermaid
+sequenceDiagram
+  participant P as hdg-nm ui
+  participant Q as Quickshell
+  participant B as hdg-nm bridge
+  participant N as NetworkManager
+  P->>Q: remplace son processus
+  Q->>B: lance, garde l'entrée et la sortie
+  B->>N: D-Bus
+  B-->>Q: état complet, une ligne JSON
+  Q->>B: {"method":"activate","id":"…"}
+  B->>N: ActivateConnection
+  N-->>B: signaux
+  B-->>Q: nouvel état
+  Q-xB: fenêtre fermée, fin de l'entrée
+```
+
+- **Un seul cerveau.** `gui::Session` pilote le même `App` que le mode texte : questions, validation, reprise après un refus et messages sont identiques. Le QML ne contient aucune règle, seulement de la présentation.
+- **Un état complet à chaque fois.** La fenêtre remplace ce qu'elle affiche ; elle ne peut pas diverger. Un état identique au précédent n'est pas envoyé, donc rien n'est redessiné au repos.
+- **Pas de service.** Contrairement à hdg-bluetooth, dont l'agent répond aussi quand la fenêtre est fermée, NetworkManager fait déjà ce travail. Un processus fils suffit, sans socket ni unité systemd.
+- **Même apparence que hdg-disk.** `ui/theme` reprend les valeurs de son `theme.rs` : fond noir pur, hiérarchie portée par les bords, accent réservé aux états. L'icône partage son cadre et ses couleurs.
 
 ## Première connexion à un réseau
 
@@ -90,7 +124,7 @@ L'exécution tient sur un seul fil. Sans transition ni message affiché, aucune 
 
 - Le programme n'a aucun privilège : NetworkManager et polkit décident des droits.
 - L'agent de secrets n'accepte que les appels du service NetworkManager. Un autre processus ne peut pas provoquer une fausse demande de mot de passe.
-- Les mots de passe ne sont ni journalisés ni écrits par hdg-nm. Leur type masque sa valeur dans `Debug`.
+- Les mots de passe ne sont ni journalisés ni écrits par hdg-nm. Entre la fenêtre et `hdg-nm bridge`, ils passent par un tube privé, que seuls ces deux processus tiennent. Leur type masque sa valeur dans `Debug`.
 - Les textes venus de l'extérieur (SSID, messages de VPN) perdent leurs caractères de contrôle avant l'affichage.
 - `unsafe` est interdit dans tout le dépôt.
 
@@ -102,6 +136,7 @@ L'exécution tient sur un seul fil. Sans transition ni message affiché, aucune 
 | ratatui et crossterm | Rendu par différence, testable sans terminal |
 | zbus | D-Bus en Rust pur, sans libnm ni GLib |
 | tokio, un seul fil | Signaux, saisie et minuteries dans une même boucle |
+| Quickshell et QML | Déjà le socle de hdg-hyprland et de hdg-bluetooth : rien de plus à installer, et le client D-Bus reste un processus séparé |
 | wasm-bindgen | La documentation exécute la vraie interface |
 
 ## Tests
@@ -110,6 +145,8 @@ L'exécution tient sur un seul fil. Sans transition ni message affiché, aucune 
 |:---|:---|:---|
 | Unitaires | `src/**` | Conversions, validation, analyse des fichiers |
 | Interface | `tests/interface.rs` | Touches et souris sur la démonstration, rendu de référence, entrées aléatoires |
+| Fenêtre, logique | `tests/gui.rs` | Demandes JSON sur la démonstration, état de référence, demandes aléatoires |
+| Fenêtre, affichage | `tests/ui/capture.sh` | Chaque page ouverte au clavier dans un compositeur sans écran ; échoue à la première erreur QML |
 | NetworkManager | `tests/network_manager.rs` | Service réel dans un conteneur Arch |
 | Wi-Fi | `tests/wifi.rs` | `mac80211_hwsim`, `hostapd` et `wpa_supplicant` dans une machine virtuelle |
 | Documentation | `examples/assets.rs` | Captures régénérées et comparées en CI |

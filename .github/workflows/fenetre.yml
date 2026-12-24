@@ -1,0 +1,62 @@
+name: Fenêtre
+
+# Le contrôle de l'interface QML a besoin de Quickshell : il tourne sur Arch, et seulement si
+# la fenêtre change.
+on:
+  push:
+    branches: [main]
+    paths: &chemins
+      - ui/**
+      - data/**
+      - src/gui/**
+      - src/demo.rs
+      - tests/ui/**
+      - scripts/qmllint.sh
+      - .qmllint.ini
+      - .github/workflows/fenetre.yml
+  pull_request:
+    paths: *chemins
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fenetre-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fenetre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: archlinux:latest
+      options: --init
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      # Arch ne prend pas en charge les mises à jour partielles : tout est mis à jour.
+      - name: Installer les paquets
+        run: |
+          pacman -Syu --noconfirm --needed desktop-file-utils gcc git grim inter-font procps-ng \
+            qt6-declarative quickshell rust sway ttf-jetbrains-mono-nerd wtype
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: qmllint
+        run: scripts/qmllint.sh
+
+      - name: Entrée de menu
+        run: desktop-file-validate data/hdg-nm.desktop
+
+      - name: Ouvrir chaque page avec le réseau fictif
+        run: |
+          cargo build --locked
+          tests/ui/capture.sh /tmp/captures

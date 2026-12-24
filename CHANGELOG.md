@@ -4,6 +4,17 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Ajouté
+- Fenêtre graphique, `hdg-nm ui` ou *hdg-nm* dans le menu, dans le style de hdg-disk : vues Wi-Fi, Filaire, VPN et Appareils, détail avec débit en direct, éditeur de profil, partage par code QR et nom de la machine.
+- `hdg-nm ui --toggle` pour un raccourci clavier, `--demo` pour un essai sans toucher au réseau.
+- Import d'un fichier WireGuard par glisser-déposer.
+- Icône et entrée de menu.
+
+### Modifié
+- Le paquet Arch dépend de Quickshell, d'Inter et de JetBrains Mono Nerd Font. L'archive du binaire statique reste limitée au mode texte.
+
 ## [0.1.0] - 2026-12-24
 
 ### Ajouté
@@ -17,5 +28,6 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 - Mode `--demo`, et la même démonstration dans le navigateur.
 - Paquet Arch prêt à installer, page de manuel et complétions bash, zsh et fish.
 
-[Unreleased]: https://github.com/hdg-zero/hdg-nm/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hdg-zero/hdg-nm/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/hdg-zero/hdg-nm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/hdg-zero/hdg-nm/releases/tag/v0.1.0

@@ -9,7 +9,7 @@ use ratatui::{
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use super::{Painter, format::fit, scroll_offset};
+use super::{Painter, scroll_offset};
 use crate::{
     app::{
         Target,
@@ -17,6 +17,7 @@ use crate::{
         keymap::{BINDINGS, DIALOG_KEYS},
     },
     draft::Input,
+    format::fit,
     input::TextInput,
     share::Matrix,
 };

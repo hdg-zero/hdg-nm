@@ -4,7 +4,7 @@ use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
 /// Tronque à une largeur de colonne, avec une ellipse.
-pub(super) fn fit(text: &str, width: usize) -> String {
+pub(crate) fn fit(text: &str, width: usize) -> String {
     if text.width() <= width {
         return text.to_owned();
     }
@@ -26,7 +26,7 @@ pub(super) fn fit(text: &str, width: usize) -> String {
 
 /// Débit en octets par seconde, dans les unités de la barre hdg-hyprland.
 #[allow(clippy::cast_precision_loss)]
-pub(super) fn rate(bytes: u64) -> String {
+pub(crate) fn rate(bytes: u64) -> String {
     let value = bytes as f64;
     let text = match bytes {
         0..1_024 => return format!("{bytes} o/s"),
@@ -38,7 +38,7 @@ pub(super) fn rate(bytes: u64) -> String {
 }
 
 /// Débit de lien, à partir de kbit/s.
-pub(super) fn link(kilobits: u32) -> String {
+pub(crate) fn link(kilobits: u32) -> String {
     if kilobits >= 1_000_000 {
         let gigabits = f64::from(kilobits) / 1_000_000.0;
         format!("{gigabits:.1} Gbit/s")
@@ -50,7 +50,7 @@ pub(super) fn link(kilobits: u32) -> String {
 }
 
 /// Ancienneté d'un instant Unix.
-pub(super) fn ago(now_ms: u64, timestamp: u64) -> String {
+pub(crate) fn ago(now_ms: u64, timestamp: u64) -> String {
     if timestamp == 0 {
         return "Jamais".into();
     }
@@ -67,7 +67,7 @@ pub(super) fn ago(now_ms: u64, timestamp: u64) -> String {
 }
 
 /// Nombre suivi d'un nom accordé.
-pub(super) fn count(number: usize, singular: &str) -> String {
+pub(crate) fn count(number: usize, singular: &str) -> String {
     if number > 1 {
         format!("{number} {singular}s")
     } else {

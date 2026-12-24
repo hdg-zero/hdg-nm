@@ -8,7 +8,6 @@
 
 mod details;
 mod dialogs;
-mod format;
 pub mod theme;
 
 use ratatui::{
@@ -27,10 +26,10 @@ use crate::{
         App, Drawn, Hit, Row, Target, View,
         keymap::{Action, BINDINGS},
     },
+    format::fit,
     message::Level,
     model::{Connectivity, Device, Kind, Network, Phase, Profile},
 };
-use format::fit;
 use theme::Theme;
 
 /// Largeur à partir de laquelle le détail passe à droite de la liste.
@@ -516,7 +515,7 @@ impl Painter<'_, '_> {
         };
         self.line(name, Line::styled(device.interface.clone(), style));
         let state_line = if device.phase == Phase::Idle {
-            Line::styled(if narrow { "" } else { device_state(device) }, t.faint())
+            Line::styled(if narrow { "" } else { device.state() }, t.faint())
         } else {
             Line::from(self.phase(device.phase))
         };
@@ -635,19 +634,6 @@ impl Painter<'_, '_> {
             }
             x += width + 2;
         }
-    }
-}
-
-fn device_state(device: &Device) -> &'static str {
-    if !device.managed {
-        "Non géré"
-    } else if !device.available {
-        match device.kind {
-            Kind::Ethernet => "Câble débranché",
-            _ => "Indisponible",
-        }
-    } else {
-        "Déconnecté"
     }
 }
 

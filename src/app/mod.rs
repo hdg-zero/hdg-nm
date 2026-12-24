@@ -2,6 +2,7 @@
 //! commandes à exécuter.
 
 pub mod dialog;
+pub(crate) mod facts;
 pub mod keymap;
 
 use std::{
@@ -51,9 +52,10 @@ impl View {
 
 /// Identité d'une ligne : la sélection suit l'élément quand la liste est réordonnée.
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum RowKey {
+pub(crate) enum RowKey {
     Network(Ssid, String),
-    Object(Option<Id>),
+    Profile(Option<Id>),
+    Device(Option<Id>),
 }
 
 #[derive(Clone, Debug, Default)]
@@ -240,6 +242,14 @@ impl App {
         }
     }
 
+    /// Délai avant l'expiration du message affiché ou de la recherche en cours.
+    pub fn deadline(&self) -> Option<Duration> {
+        let notice = self.notice.as_ref().map(|_| self.notice_until);
+        let scan = self.scanning.then_some(self.scan_until);
+        let next = notice.into_iter().chain(scan).min()?;
+        Some(Duration::from_millis(next.saturating_sub(self.now)))
+    }
+
     fn selected_profile(&self) -> Option<&Profile> {
         let snapshot = self.snapshot.as_ref()?;
         match self.selected()? {
@@ -330,7 +340,7 @@ impl App {
                 self.pending_secrets.push_back(request);
                 if self.dialog.is_some() {
                     self.notify(Notice::info(
-                        "Une connexion attend un mot de passe. Fermer cette fenêtre pour répondre.",
+                        "Une connexion attend un mot de passe. Terminer la saisie en cours pour répondre.",
                     ));
                 }
                 self.next_secrets();
@@ -612,7 +622,7 @@ impl App {
         }
     }
 
-    fn run(&mut self, action: Action) -> Vec<Command> {
+    pub(crate) fn run(&mut self, action: Action) -> Vec<Command> {
         match action {
             Action::Up => self.move_by(-1),
             Action::Down => self.move_by(1),
@@ -797,7 +807,7 @@ impl App {
 
     /// Profil utilisé le plus récemment parmi ceux qui conviennent à un appareil. En Wi-Fi,
     /// seuls les réseaux à portée sont retenus.
-    fn best_profile(&self, device: &Device) -> Option<&Profile> {
+    pub(crate) fn best_profile(&self, device: &Device) -> Option<&Profile> {
         let snapshot = self.snapshot.as_ref()?;
         snapshot
             .profiles
@@ -809,12 +819,45 @@ impl App {
     }
 }
 
+/// Pilotage par la fenêtre, qui désigne les lignes au lieu de déplacer une sélection.
+#[cfg(feature = "system")]
+impl App {
+    /// Instant où le message affiché expire ; l'identifie aussi auprès de la fenêtre.
+    pub(crate) fn notice_until(&self) -> u64 {
+        self.notice_until
+    }
+
+    /// Sélectionne une ligne par son identité, dans la vue qui la contient. Renvoie faux si
+    /// elle n'existe plus.
+    pub(crate) fn point(&mut self, key: &RowKey) -> bool {
+        self.show(match key {
+            RowKey::Network(..) => View::Wifi,
+            RowKey::Profile(_) => View::Connections,
+            RowKey::Device(_) => View::Devices,
+        });
+        let index = self.rows().iter().position(|row| row.key() == *key);
+        if let Some(index) = index {
+            self.select(index);
+        }
+        index.is_some()
+    }
+
+    /// Valide ou abandonne le dialogue ouvert.
+    pub(crate) fn conclude(&mut self, accept: bool) -> Vec<Command> {
+        if accept {
+            self.on_dialog_click(Target::Accept)
+        } else {
+            self.on_dialog_key(Key::Esc)
+        }
+    }
+}
+
 impl Row<'_> {
-    fn key(&self) -> RowKey {
+    pub(crate) fn key(&self) -> RowKey {
         match self {
             Row::Network(n) => RowKey::Network(n.ssid.clone(), n.interface.clone()),
-            Row::Profile(p) => RowKey::Object(p.id.clone()),
-            Row::Device(d) => RowKey::Object(d.id.clone()),
+            Row::Profile(p) => RowKey::Profile(p.id.clone()),
+            Row::Device(d) => RowKey::Device(d.id.clone()),
         }
     }
 }

@@ -121,6 +121,14 @@ choices!(IpMethod {
     Ignore => "Laissée au noyau",
 });
 
+impl SecurityMode {
+    /// « Spécifique » n'est jamais proposée : on ne peut que la quitter.
+    fn offered() -> Vec<Self> {
+        let all = Self::ALL.iter().copied();
+        all.filter(|mode| *mode != Self::Other).collect()
+    }
+}
+
 impl IpMethod {
     fn available(family: Family) -> Vec<Self> {
         let hidden: &[Self] = match family {
@@ -373,18 +381,49 @@ impl Draft {
         }
     }
 
+    /// Choix proposés pour un champ, dans l'ordre d'affichage ; vide s'il n'en a pas.
+    pub fn options(&self, field: Field) -> Vec<&'static str> {
+        fn labels<T: Copy>(all: &[T], label: fn(T) -> &'static str) -> Vec<&'static str> {
+            all.iter().map(|item| label(*item)).collect()
+        }
+        match field {
+            Field::Metered => labels(Metered::ALL, Metered::label),
+            Field::Security => labels(&SecurityMode::offered(), SecurityMode::label),
+            Field::Eap => labels(Eap::ALL, Eap::label),
+            Field::Phase2 => labels(Phase2::ALL, Phase2::label),
+            Field::Ip(family, IpField::Method) => {
+                labels(&IpMethod::available(family), IpMethod::label)
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// Retient un choix par son rang dans [`Self::options`]. Un rang inconnu est ignoré.
+    pub fn choose(&mut self, field: Field, index: usize) {
+        fn pick<T: Copy>(all: &[T], index: usize, current: &mut T) {
+            if let Some(item) = all.get(index) {
+                *current = *item;
+            }
+        }
+        match field {
+            Field::Metered => pick(Metered::ALL, index, &mut self.metered),
+            Field::Security => pick(&SecurityMode::offered(), index, &mut self.security),
+            Field::Eap => pick(Eap::ALL, index, &mut self.eap),
+            Field::Phase2 => pick(Phase2::ALL, index, &mut self.phase2),
+            Field::Ip(family, IpField::Method) => {
+                let methods = IpMethod::available(family);
+                pick(&methods, index, &mut self.ip_mut(family).method);
+            }
+            _ => {}
+        }
+    }
+
     /// Passe au choix suivant ou précédent, ou inverse un interrupteur.
     pub fn cycle(&mut self, field: Field, forward: bool) {
         match field {
             Field::Metered => self.metered = step(Metered::ALL, self.metered, forward),
             Field::Security => {
-                // « Spécifique » n'est jamais proposée : on ne peut que la quitter.
-                let modes: Vec<_> = SecurityMode::ALL
-                    .iter()
-                    .copied()
-                    .filter(|mode| *mode != SecurityMode::Other)
-                    .collect();
-                self.security = step(&modes, self.security, forward);
+                self.security = step(&SecurityMode::offered(), self.security, forward);
             }
             Field::Eap => self.eap = step(Eap::ALL, self.eap, forward),
             Field::Phase2 => self.phase2 = step(Phase2::ALL, self.phase2, forward),
@@ -812,6 +851,24 @@ mod tests {
                 draft.ip4.method,
                 IpMethod::Dhcp | IpMethod::Ignore
             ));
+        }
+    }
+
+    #[test]
+    fn chaque_choix_propose_se_retient() {
+        let mut draft = Draft::new(Kind::Wifi);
+        draft.security = SecurityMode::Enterprise;
+        for field in draft.fields() {
+            let options = draft.options(field);
+            assert_eq!(options.is_empty(), field.input() != Input::Choice);
+            for (index, label) in options.into_iter().enumerate() {
+                let mut draft = draft.clone();
+                draft.choose(field, index);
+                assert_eq!(draft.value(field), label);
+            }
+            let before = draft.clone();
+            draft.choose(field, 99);
+            assert_eq!(draft, before);
         }
     }
 
