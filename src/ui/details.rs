@@ -7,18 +7,17 @@ use ratatui::{
     widgets::Sparkline,
 };
 
-use super::{
-    Painter, device_state,
-    format::{ago, count, fit, link, rate},
-};
+use super::Painter;
 use crate::{
-    app::{Row, Traffic},
-    model::{Connectivity, Device, IpInfo, Kind, Network, Phase, Profile},
+    app::{
+        Row, Traffic,
+        facts::{self, Topic},
+    },
+    format::{fit, rate},
+    model::Phase,
 };
 
 const LABEL: u16 = 14;
-
-type Entry = (&'static str, String);
 
 pub(super) fn render(painter: &mut Painter<'_, '_>, area: Rect) {
     let t = painter.theme;
@@ -46,10 +45,10 @@ pub(super) fn render(painter: &mut Painter<'_, '_>, area: Rect) {
         return;
     };
     let (entries, interface) = match row {
-        Row::Network(network) => network_entries(painter, network),
-        Row::Profile(profile) => profile_entries(painter, profile),
+        Row::Network(network) => facts::network_facts(app, network),
+        Row::Profile(profile) => facts::profile_facts(app, profile),
         Row::Device(device) => (
-            device_entries(device),
+            facts::device_facts(device),
             Some(device).filter(|d| d.phase == Phase::Active),
         ),
     };
@@ -72,9 +71,9 @@ pub(super) fn render(painter: &mut Painter<'_, '_>, area: Rect) {
     } else {
         (inner, None)
     };
-    for (index, (label, value)) in entries
+    for (index, (topic, label, value)) in entries
         .into_iter()
-        .filter(|(_, value)| !value.is_empty())
+        .filter(|(_, _, value)| !value.is_empty())
         .take(usize::from(list.height))
         .enumerate()
     {
@@ -89,7 +88,7 @@ pub(super) fn render(painter: &mut Painter<'_, '_>, area: Rect) {
             width: line.width.saturating_sub(LABEL),
             ..line
         };
-        let style = if label == "État" {
+        let style = if topic == Topic::State {
             state_style(painter, row)
         } else {
             t.text()
@@ -157,146 +156,4 @@ fn render_traffic(painter: &mut Painter<'_, '_>, area: Rect, traffic: &Traffic) 
             chart,
         );
     }
-}
-
-fn ip_entries(device: &Device) -> Vec<Entry> {
-    let list = |values: &[String]| values.join(", ");
-    let IpInfo {
-        addresses,
-        gateway,
-        dns,
-    } = &device.ip4;
-    let mut servers = dns.clone();
-    servers.extend(device.ip6.dns.iter().cloned());
-    vec![
-        ("IPv4", list(addresses)),
-        ("Passerelle", gateway.clone()),
-        ("IPv6", list(&device.ip6.addresses)),
-        ("Passerelle 6", device.ip6.gateway.clone()),
-        ("DNS", list(&servers)),
-    ]
-}
-
-fn network_entries<'a>(
-    painter: &Painter<'a, '_>,
-    network: &Network,
-) -> (Vec<Entry>, Option<&'a Device>) {
-    let app = painter.app;
-    let snapshot = app.snapshot.as_ref();
-    let profile = snapshot.and_then(|s| s.profile(network.profile.as_ref()?));
-    let device = snapshot
-        .and_then(|s| s.devices.iter().find(|d| d.id == network.device))
-        .filter(|_| network.phase == Phase::Active);
-    let state = match (network.phase, snapshot.map(|s| s.connectivity)) {
-        (Phase::Active, Some(Connectivity::Portal))
-            if device.is_some_and(|device| device.primary) =>
-        {
-            "Connecté, portail captif à valider".into()
-        }
-        (Phase::Idle, _) if profile.is_some() => "Enregistré".into(),
-        (Phase::Idle, _) => "Disponible".into(),
-        (phase, _) => phase.label().to_owned(),
-    };
-    let mut entries = vec![("État", state)];
-    if let Some(device) = device {
-        entries.extend(ip_entries(device));
-        entries.push(("Débit", link(device.bitrate)));
-    }
-    let channel = network
-        .channel()
-        .map_or_else(String::new, |channel| format!(", canal {channel}"));
-    entries.extend([
-        ("Sécurité", network.security.label().into()),
-        ("Signal", format!("{} %", network.strength)),
-        ("Bande", format!("{}{channel}", network.band())),
-    ]);
-    if device.is_none() && network.max_bitrate > 0 {
-        entries.push(("Débit max.", link(network.max_bitrate)));
-    }
-    entries.push(("BSSID", network.bssid.clone()));
-    if network.access_points > 1 {
-        entries.push(("Couverture", count(network.access_points, "borne")));
-    }
-    if let Some(profile) = profile {
-        entries.push(("Automatique", yes_no(profile.autoconnect)));
-        if network.phase == Phase::Idle {
-            entries.push(("Utilisé", ago(app.now, profile.timestamp)));
-        }
-    }
-    entries.push(("Interface", network.interface.clone()));
-    (entries, device)
-}
-
-fn profile_entries<'a>(
-    painter: &Painter<'a, '_>,
-    profile: &Profile,
-) -> (Vec<Entry>, Option<&'a Device>) {
-    let app = painter.app;
-    let device = app
-        .snapshot
-        .as_ref()
-        .and_then(|s| {
-            s.devices
-                .iter()
-                .find(|d| d.active.is_some() && d.active == profile.active)
-        })
-        .filter(|_| profile.phase == Phase::Active);
-    let mut entries = vec![
-        ("État", profile.phase.label().into()),
-        ("Type", profile.kind.label().into()),
-    ];
-    if let Some(ssid) = &profile.ssid
-        && ssid.to_string() != profile.name
-    {
-        entries.push(("Réseau", ssid.to_string()));
-    }
-    if let Some(device) = device {
-        entries.extend(ip_entries(device));
-    }
-    let interface = if profile.devices.is_empty() {
-        if profile.interface.is_empty() {
-            "Toutes".into()
-        } else {
-            profile.interface.clone()
-        }
-    } else {
-        profile.devices.join(", ")
-    };
-    entries.extend([
-        ("Interface", interface),
-        ("Automatique", yes_no(profile.autoconnect)),
-        ("Utilisé", ago(app.now, profile.timestamp)),
-        ("UUID", profile.uuid.clone()),
-    ]);
-    (entries, device)
-}
-
-fn device_entries(device: &Device) -> Vec<Entry> {
-    let state = if device.phase == Phase::Idle {
-        device_state(device)
-    } else {
-        device.phase.label()
-    };
-    let mut entries = vec![
-        ("État", state.into()),
-        ("Type", device.kind.label().into()),
-        ("Profil", device.connection.clone()),
-    ];
-    entries.extend(ip_entries(device));
-    if device.bitrate > 0 && matches!(device.kind, Kind::Wifi | Kind::Ethernet) {
-        entries.push(("Lien", link(device.bitrate)));
-    }
-    entries.push(("MAC", device.mac.clone()));
-    if device.mtu > 0 {
-        entries.push(("MTU", device.mtu.to_string()));
-    }
-    entries.push(("Pilote", device.driver.clone()));
-    if device.primary {
-        entries.push(("Route", "Par défaut".into()));
-    }
-    entries
-}
-
-fn yes_no(value: bool) -> String {
-    if value { "Oui" } else { "Non" }.into()
 }

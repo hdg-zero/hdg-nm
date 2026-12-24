@@ -305,6 +305,18 @@ pub struct Device {
     pub primary: bool,
 }
 
+impl Device {
+    /// État lisible, avec la raison d'une carte inutilisable.
+    pub fn state(&self) -> &'static str {
+        match (self.phase, self.managed, self.available, self.kind) {
+            (Phase::Idle, false, ..) => "Non géré",
+            (Phase::Idle, _, false, Kind::Ethernet) => "Câble débranché",
+            (Phase::Idle, _, false, _) => "Indisponible",
+            (phase, ..) => phase.label(),
+        }
+    }
+}
+
 /// Photographie complète et cohérente de l'état réseau.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Snapshot {

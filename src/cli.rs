@@ -1,23 +1,29 @@
 //! Ligne de commande.
 
-use clap::{Parser, ValueEnum};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use crate::app::View;
 
-/// Interface NetworkManager en mode texte.
+/// Gestionnaire NetworkManager, en fenêtre ou en mode texte.
 ///
 /// Gère le Wi-Fi, les profils de connexion et les appareils au clavier ou à la souris.
-/// Presser « ? » dans l'interface pour la liste des raccourcis.
+/// Sans commande, ouvre le mode texte ; presser « ? » pour la liste des raccourcis.
 #[derive(Clone, Debug, Parser)]
 #[command(
     name = "hdg-nm",
     version,
     disable_help_flag = true,
     disable_version_flag = true,
-    help_template = "{about-with-newline}\nUsage : {usage}\n\nOptions :\n{options}{after-help}",
-    after_help = "Variables d'environnement :\n  NO_COLOR   Désactive les couleurs"
+    disable_help_subcommand = true,
+    args_conflicts_with_subcommands = true,
+    subcommand_value_name = "COMMANDE",
+    help_template = "{about-with-newline}\nUsage : {usage}\n\nCommandes :\n{subcommands}\n\nOptions :\n{options}{after-help}",
+    after_help = "Variables d'environnement :\n  NO_COLOR        Désactive les couleurs du mode texte\n  HDG_NM_OPAQUE   À 1, donne un fond plein à la fenêtre"
 )]
 pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Mode>,
+
     /// Vue affichée au démarrage
     #[arg(
         short = 'V',
@@ -46,6 +52,38 @@ pub struct Cli {
     /// Affiche la version
     #[arg(short = 'v', long = "version", action = clap::ArgAction::Version)]
     version: Option<bool>,
+}
+
+#[derive(Clone, Debug, Subcommand)]
+pub enum Mode {
+    /// Ouvre la fenêtre
+    #[command(
+        disable_help_flag = true,
+        help_template = "{about-with-newline}\nUsage : {usage}\n\nOptions :\n{options}"
+    )]
+    Ui(Window),
+
+    /// Relie la fenêtre à NetworkManager
+    #[command(hide = true, disable_help_flag = true)]
+    Bridge {
+        #[arg(long)]
+        demo: bool,
+    },
+}
+
+#[derive(Clone, Debug, Args)]
+pub struct Window {
+    /// Ferme la fenêtre si elle est ouverte
+    #[arg(short, long)]
+    pub toggle: bool,
+
+    /// Lance une démonstration sans toucher au réseau
+    #[arg(short, long)]
+    pub demo: bool,
+
+    /// Affiche cette aide
+    #[arg(short = 'h', long = "help", action = clap::ArgAction::Help)]
+    help: Option<bool>,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]

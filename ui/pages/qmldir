@@ -1,0 +1,9 @@
+NetworkList 1.0 NetworkList.qml
+NetworkRow 1.0 NetworkRow.qml
+DetailPage 1.0 DetailPage.qml
+ComputerPage 1.0 ComputerPage.qml
+EditorPage 1.0 EditorPage.qml
+EditorField 1.0 EditorField.qml
+PromptCard 1.0 PromptCard.qml
+ShareCard 1.0 ShareCard.qml
+AddCard 1.0 AddCard.qml

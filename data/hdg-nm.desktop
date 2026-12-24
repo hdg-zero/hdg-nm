@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Réseau
+Name[en]=Network
+GenericName=Gestionnaire réseau
+GenericName[en]=Network manager
+Comment=Se connecter au Wi-Fi et gérer les profils NetworkManager
+Comment[en]=Join Wi-Fi networks and manage NetworkManager profiles
+Exec=hdg-nm ui
+Icon=hdg-nm
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=wifi;ethernet;vpn;wireguard;internet;
+StartupWMClass=hdg-nm

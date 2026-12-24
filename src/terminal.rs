@@ -1,9 +1,6 @@
 //! Boucle du terminal : relie les entrées, l'état, le rendu et le système.
 
-use std::{
-    io,
-    time::{Duration, SystemTime, UNIX_EPOCH},
-};
+use std::io;
 
 use crossterm::{
     event::{
@@ -16,96 +13,17 @@ use futures_util::StreamExt;
 use ratatui::DefaultTerminal;
 use tokio::{
     signal::unix::{SignalKind, signal},
-    sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
     time::sleep,
 };
 
 use crate::{
     app::App,
+    backend::{Backend, now},
     cli::Cli,
-    demo::Demo,
     input::{Key, Mouse},
-    message::{Command, Event},
-    nm,
+    message::Command,
     ui::{self, theme::Theme},
 };
-
-/// Source des événements : le système, ou sa simulation.
-enum Backend {
-    System {
-        commands: UnboundedSender<Command>,
-        events: UnboundedReceiver<Event>,
-        client: tokio::task::JoinHandle<()>,
-    },
-    Demo(Box<Demo>),
-}
-
-impl Backend {
-    fn start(demo: bool) -> Self {
-        if demo {
-            return Self::Demo(Box::new(Demo::new(now())));
-        }
-        let (commands, inbox) = unbounded_channel();
-        let (outbox, events) = unbounded_channel();
-        let client = tokio::spawn(nm::run(nm::Bus::System, inbox, outbox));
-        Self::System {
-            commands,
-            events,
-            client,
-        }
-    }
-
-    fn send(&mut self, command: Command) {
-        match self {
-            // Le client ne s'arrête qu'avec l'interface : l'envoi ne peut pas échouer avant.
-            Self::System { commands, .. } => {
-                let _ = commands.send(command);
-            }
-            Self::Demo(demo) => demo.send(command, now()),
-        }
-    }
-
-    /// Attend au moins un événement, puis renvoie tous ceux déjà disponibles.
-    async fn next(&mut self) -> Vec<Event> {
-        match self {
-            Self::System { events, .. } => {
-                let mut batch = Vec::new();
-                if events.recv_many(&mut batch, 64).await == 0 {
-                    std::future::pending::<()>().await;
-                }
-                batch
-            }
-            Self::Demo(demo) => {
-                match demo.next_due() {
-                    Some(due) => {
-                        sleep(Duration::from_millis(due.saturating_sub(now()))).await;
-                    }
-                    None => std::future::pending().await,
-                }
-                demo.poll(now())
-            }
-        }
-    }
-
-    /// Laisse aux commandes déjà émises le temps d'atteindre le bus.
-    async fn stop(self) {
-        if let Self::System {
-            commands, client, ..
-        } = self
-        {
-            drop(commands);
-            let _ = tokio::time::timeout(Duration::from_millis(300), client).await;
-        }
-    }
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| {
-            u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)
-        })
-}
 
 /// Choisit la palette et les glyphes selon les capacités annoncées par le terminal.
 fn theme(simple: bool) -> Theme {

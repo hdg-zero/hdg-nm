@@ -348,7 +348,7 @@ impl Editor {
         editor
     }
 
-    fn create(kind: Kind) -> Dialog {
+    pub(crate) fn create(kind: Kind) -> Dialog {
         let mut draft = Draft::new(kind);
         draft.hidden = kind == Kind::Wifi;
         Dialog::Editor(Box::new(Self::new(draft)))
@@ -442,5 +442,21 @@ impl Editor {
                 Outcome::Stay
             }
         }
+    }
+}
+
+/// Modification par la fenêtre, champ par champ.
+#[cfg(feature = "system")]
+impl Editor {
+    pub(crate) fn is_modified(&self) -> bool {
+        self.draft != self.original
+    }
+
+    /// Applique une modification faite hors de la saisie au clavier.
+    pub(crate) fn edit(&mut self, change: impl FnOnce(&mut Draft)) {
+        change(&mut self.draft);
+        self.leaving = false;
+        self.error = None;
+        self.load();
     }
 }
