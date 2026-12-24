@@ -2,18 +2,29 @@
 
 # hdg-nm
 
-**NetworkManager en mode texte : une alternative à `nmtui`, rapide et agréable, pour Arch Linux.**
+**NetworkManager en fenêtre et en mode texte : une alternative à `nmtui`, rapide et agréable, pour Arch Linux.**
 
 [![CI](https://github.com/hdg-zero/hdg-nm/actions/workflows/ci.yml/badge.svg)](https://github.com/hdg-zero/hdg-nm/actions/workflows/ci.yml)
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-testé-8297a6?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Rust](https://img.shields.io/badge/Rust-1.89%2B-8297a6?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-8297a6?style=flat-square)](LICENSE)
 
-![Vue Wi-Fi : réseaux à portée, connexion active et débit en direct](docs/captures/wifi.svg)
+<img src="docs/captures/fenetre-liste.webp" width="32%" alt="Fenêtre : connexion active, réseaux connus, profils et réseaux à proximité"> <img src="docs/captures/fenetre-detail.webp" width="32%" alt="Page d'un réseau : débit en direct, réglages et adresses"> <img src="docs/captures/fenetre-mot-de-passe.webp" width="32%" alt="Saisie du mot de passe d'un nouveau réseau">
 
-**[Essayer dans le navigateur](https://hdg-zero.github.io/hdg-nm/)** · [Utilisation](docs/utilisation.md) · [Architecture](docs/architecture.md) · [Contribuer](CONTRIBUTING.md)
+**[Essayer le mode texte dans le navigateur](https://hdg-zero.github.io/hdg-nm/)** · [Utilisation](docs/utilisation.md) · [Architecture](docs/architecture.md) · [Contribuer](CONTRIBUTING.md)
 
 </div>
+
+## Une fenêtre et un mode texte
+
+| | Ouvrir | Pour |
+|:---|:---|:---|
+| **Fenêtre** | `hdg-nm ui`, ou *Réseau* dans le menu | Le bureau. Même verre noir et mêmes composants que [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth), palette partagée avec [hdg-disk](https://github.com/hdg-zero/hdg-disk) |
+| **Mode texte** | `hdg-nm` | Un terminal, une console, une session distante |
+
+Les deux appliquent les mêmes règles et font la même chose.
+
+![Mode texte, vue Wi-Fi : réseaux à portée, connexion active et débit en direct](docs/captures/wifi.svg)
 
 ## Ce que fait hdg-nm
 
@@ -22,9 +33,9 @@
 - **WireGuard et VPN** : import des fichiers `wg-quick`, activation des VPN déjà configurés.
 - **Partage** : code QR d'un réseau enregistré, lisible par un téléphone.
 - **Suivi en direct** : étapes de connexion, adresses, débit, accès à Internet.
-- **Clavier et souris**, chiffres AZERTY compris, dès 40 colonnes. La palette est celle de [hdg-hyprland](https://github.com/hdg-zero/hdg-hyprland).
+- **Clavier et souris** dans les deux interfaces. Le mode texte tient dans 40 colonnes. La palette est celle de [hdg-hyprland](https://github.com/hdg-zero/hdg-hyprland).
 
-Le programme occupe 4,7 Mo de mémoire, contre 11,2 Mo pour nmtui, et ne réveille pas le processeur au repos. Une connexion active ajoute une lecture des compteurs du noyau par seconde.
+Le mode texte occupe 4,7 Mo de mémoire, contre 11,2 Mo pour nmtui. La fenêtre repose sur Quickshell et s'arrête entièrement à sa fermeture : aucun service ne reste. Au repos, rien ne réveille le processeur ; une connexion active ajoute une lecture des compteurs du noyau par seconde.
 
 <sub>Mesures dans un conteneur Arch Linux avec NetworkManager 1.58.1.</sub>
 
@@ -35,7 +46,7 @@ curl -LO https://github.com/hdg-zero/hdg-nm/releases/latest/download/hdg-nm-x86_
 sudo pacman -U hdg-nm-x86_64.pkg.tar.zst
 ```
 
-Le paquet contient le programme, la page de manuel et les complétions bash, zsh et fish. La même commande installe les versions suivantes.
+Le paquet contient les deux interfaces, l'entrée de menu, la page de manuel et les complétions bash, zsh et fish. Quickshell et les polices sont installés avec lui. La même commande installe les versions suivantes.
 
 <details>
 <summary>Vérifier l'origine du paquet, ou installer autrement</summary>
@@ -49,20 +60,24 @@ gh attestation verify hdg-nm-x86_64.pkg.tar.zst --repo hdg-zero/hdg-nm
 | Autre méthode | Commande |
 |:---|:---|
 | Compiler le paquet | `makepkg -si` dans le dossier `packaging` |
-| Compiler la branche principale | `cargo install --locked --git https://github.com/hdg-zero/hdg-nm hdg-nm` |
-| Binaire statique, toute distribution x86_64 | archive `.tar.gz` de la [dernière version](https://github.com/hdg-zero/hdg-nm/releases/latest) |
+| Compiler la branche principale, mode texte seul | `cargo install --locked --git https://github.com/hdg-zero/hdg-nm hdg-nm` |
+| Binaire statique, mode texte seul, toute distribution x86_64 | archive `.tar.gz` de la [dernière version](https://github.com/hdg-zero/hdg-nm/releases/latest) |
 
 </details>
 
-NetworkManager doit être actif (`systemctl enable --now NetworkManager`). Les icônes demandent une [Nerd Font](https://www.nerdfonts.com) ; `hdg-nm --simple` s'en passe.
+NetworkManager doit être actif (`systemctl enable --now NetworkManager`). Dans un terminal, les icônes demandent une [Nerd Font](https://www.nerdfonts.com) ; `hdg-nm --simple` s'en passe.
 
 ## Démarrer
 
 ```sh
-hdg-nm                     # vue Wi-Fi
+hdg-nm ui                  # fenêtre
+hdg-nm ui --toggle         # l'ouvre ou la ferme, pour un raccourci clavier
+hdg-nm                     # mode texte, vue Wi-Fi
 hdg-nm --vue connexions    # directement sur les profils
-hdg-nm --demo              # réseau fictif, rien n'est modifié
+hdg-nm ui --demo           # réseau fictif, rien n'est modifié
 ```
+
+Dans la fenêtre, <kbd>↓</kbd> entre dans la liste, <kbd>Espace</kbd> connecte ou déconnecte, <kbd>⏎</kbd> ouvre le détail et <kbd>Échap</kbd> revient en arrière. Dans le mode texte :
 
 | Touche | Action | Touche | Action |
 |:---:|:---|:---:|:---|
@@ -75,7 +90,8 @@ hdg-nm --demo              # réseau fictif, rien n'est modifié
 
 ```mermaid
 flowchart LR
-  T[Terminal] -- touches --> A[État]
+  F[Fenêtre QML] <-- demandes, état en JSON --> A[État]
+  T[Terminal] -- touches --> A
   A --> R[Rendu] -- image --> T
   A -- commandes --> C[Client D-Bus]
   C -- instantanés --> A

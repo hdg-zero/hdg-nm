@@ -1,14 +1,50 @@
 # Utilisation
 
-Pour apprendre en manipulant, la [démonstration en ligne](https://hdg-zero.github.io/hdg-nm/) exécute la même interface avec un réseau fictif, tout comme `hdg-nm --demo`.
+Pour apprendre en manipulant sans rien modifier : `hdg-nm ui --demo` pour la fenêtre, `hdg-nm --demo` ou la [démonstration en ligne](https://hdg-zero.github.io/hdg-nm/) pour le mode texte.
 
+- [La fenêtre](#la-fenêtre)
+- [Les trois vues du mode texte](#les-trois-vues-du-mode-texte)
 - [Se connecter à un réseau](#se-connecter-à-un-réseau)
 - [Modifier un profil](#modifier-un-profil)
 - [Importer un tunnel WireGuard](#importer-un-tunnel-wireguard)
 - [Remplacer nmtui](#remplacer-nmtui)
+- [Hyprland](#hyprland)
 - [Dépannage](#dépannage)
 
-## Les trois vues
+## La fenêtre
+
+`hdg-nm ui` l'ouvre, ou la ramène au premier plan si elle l'est déjà. `hdg-nm ui --toggle` l'ouvre ou la ferme.
+
+<img src="captures/fenetre-liste.webp" width="32%" alt="Liste des connexions"> <img src="captures/fenetre-detail.webp" width="32%" alt="Page d'un réseau"> <img src="captures/fenetre-editeur.webp" width="32%" alt="Éditeur de profil">
+
+```mermaid
+flowchart LR
+  L[Liste] -- clic sur une ligne --> D[Détail<br>débit, adresses, réglages]
+  L -- Ajouter --> N[Nouveau profil]
+  L -- icône ordinateur --> O[Cet ordinateur<br>nom, appareils]
+  D -- Modifier --> E[Éditeur]
+  D -- Partager --> Q[Code QR]
+  N --> E
+  O -- clic sur un appareil --> D
+```
+
+| Touche | Action |
+|:---:|:---|
+| <kbd>↓</kbd> <kbd>↑</kbd> <kbd>Tab</kbd> | Parcourir |
+| <kbd>Espace</kbd> | Connecter ou déconnecter la ligne |
+| <kbd>⏎</kbd> | Ouvrir le détail, activer un bouton, valider une saisie |
+| <kbd>F5</kbd> ou <kbd>Ctrl</kbd>+<kbd>R</kbd> | Rechercher les réseaux |
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | Ajouter un profil |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Enregistrer, dans l'éditeur |
+| <kbd>Échap</kbd> | Revenir en arrière, puis fermer |
+
+- Les réseaux enregistrés hors de portée et les interfaces créées par d'autres programmes (conteneurs, machines virtuelles) sont repliés en bas de la liste.
+- Un clic sur une information du détail la copie.
+- Un fichier WireGuard `.conf` glissé sur la fenêtre est importé.
+
+La suite de ce guide donne les touches du mode texte ; les mêmes actions sont dans les boutons de la fenêtre.
+
+## Les trois vues du mode texte
 
 | Vue | Contenu | <kbd>⏎</kbd> |
 |:---|:---|:---|
@@ -73,15 +109,32 @@ Dans un shell :
 alias nmtui=hdg-nm
 ```
 
-Dans [hdg-hyprland](https://github.com/hdg-zero/hdg-hyprland), remplacer `"nmtui"` par `"hdg-nm"` aux endroits suivants :
+Dans [hdg-hyprland](https://github.com/hdg-zero/hdg-hyprland), `nmtui` apparaît à trois endroits :
 
-| Fichier | Rôle |
-|:---|:---|
-| `.config/quickshell/bar/modules/NetworkModule.qml` | clic droit sur le module réseau |
-| `.config/quickshell/bar/popups/NetworkPopup.qml` | bouton terminal de la fenêtre réseau |
-| `.bashrc` | alias `wifi-config` |
+| Fichier | Rôle | Commande |
+|:---|:---|:---|
+| `.config/quickshell/bar/modules/NetworkModule.qml` | clic droit sur le module réseau | `["uwsm", "app", "--", "hdg-nm", "ui", "--toggle"]` |
+| `.config/quickshell/bar/popups/NetworkPopup.qml` | bouton terminal de la fenêtre réseau | `["uwsm", "app", "--", "hdg-nm", "ui"]` |
+| `.bashrc` | alias `wifi-config` | `hdg-nm` |
 
-La commande devient `kitty -e hdg-nm`. Kitty annonce les couleurs 24 bits et JetBrainsMono Nerd Font y est déjà configurée : rien d'autre n'est à régler.
+## Hyprland
+
+En Lua, comme dans hdg-hyprland :
+
+```lua
+hl.bind(MAIN_MOD .. " + N", hl.dsp.exec_cmd("hdg-nm ui --toggle"), { description = "Réseau" })
+
+hl.window_rule({
+    name = "hdg-nm",
+    match = { class = "^hdg-nm$" },
+    float = true,
+    center = true,
+    -- Lève l'exclusion « no-blur-windows » : le fond en verre a besoin du flou.
+    no_blur = false,
+})
+```
+
+Placer la règle après `no-blur-windows`. Sans flou dans le compositeur, `HDG_NM_OPAQUE=1` donne un fond plein.
 
 ## Dépannage
 
@@ -89,6 +142,8 @@ La commande devient `kitty -e hdg-nm`. Kitty annonce les couleurs 24 bits et Jet
 |:---|:---|:---|
 | « NetworkManager ne répond pas » | service arrêté | `systemctl enable --now NetworkManager` ; hdg-nm reprend seul |
 | « Action refusée (polkit) » | session distante ou sans agent polkit | lancer un agent polkit, ou configurer une règle pour le groupe voulu |
+| « La fenêtre n'est pas installée » | binaire seul, sans le paquet | installer le paquet Arch, ou utiliser le mode texte |
+| Fond illisible derrière la fenêtre | pas de flou dans le compositeur | `HDG_NM_OPAQUE=1` |
 | Carrés à la place des icônes | police sans icônes Nerd Font | `hdg-nm --simple` |
 | Couleurs approximatives | terminal sans `COLORTERM=truecolor` | définir la variable si le terminal gère le 24 bits |
 | Aucune carte Wi-Fi | pilote ou micrologiciel absent | `ip link`, puis `journalctl -k -g firmware` |
