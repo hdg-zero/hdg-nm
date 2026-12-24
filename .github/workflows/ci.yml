@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", LICENSE]
+  pull_request:
+    paths-ignore: ["**.md", LICENSE]
+
+permissions:
+  contents: read
+
+# Un nouveau commit rend l'exécution précédente inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  # Un seul travail : la compilation est partagée entre toutes les vérifications.
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Rust
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --component clippy,rustfmt --target wasm32-unknown-unknown
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Clippy, démonstration WebAssembly
+        run: cargo clippy --locked --package hdg-nm-web --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked --workspace
+
+      - name: Captures à jour
+        run: |
+          cargo run --locked --example assets -- captures docs/captures
+          git diff --exit-code -- docs/captures
+
+      - name: Scripts
+        run: |
+          shellcheck tests/*.sh web/build.sh
+          node --check docs/site/site.js

@@ -1,0 +1,28 @@
+---
+source: tests/interface.rs
+expression: scene.draw()
+---
+ ≡ hdg-nm   1 Wi-Fi   2 Connexions   3 Appareils            • Internet  Atelier
+╭ Wi-╭ Raccourcis ────────────────────────────────────────────────────────╮────╮
+│▌█  │                                                                    │ %  │
+│ ▒  │  Vue Wi-Fi                                                         ┃ %  │
+│ ▓  │  ⏎             Connecter ou déconnecter la ligne sélectionnée      ┃ %  │
+│ ▓  │  r             Rechercher les réseaux à portée                     ┃ %  │
+│ ▒  │  n             Rejoindre un réseau masqué, ou créer un profil      ┃ %  │
+│ ▒  │  e             Modifier le profil (IP, DNS, routes, sécurité…)     ┃ %  │
+│ ░  │  d             Supprimer le profil enregistré                      ┃ %  │
+│    │  p             Afficher le code QR d'un réseau Wi-Fi enregistré    ┃    │
+│    │  a             Activer ou couper la connexion automatique          ┃    │
+╰────│  w             Allumer ou éteindre le Wi-Fi                        │────╯
+╭ Ate│  H             Changer le nom de la machine                        │────╮
+│ Éta│  /             Filtrer la liste ; Échap efface le filtre           │    │
+│ IPv│  ↓ j           Ligne suivante                                      │▃█  │
+│ Pas│  ↑ k           Ligne précédente                                    │██▂ │
+│ IPv│  Page ↓        Dix lignes plus bas                                 │    │
+│ Pas│  Page ↑        Dix lignes plus haut                                │    │
+│ DNS│  Début g       Première ligne                                      │█ ▃ │
+│ Déb│  Fin G         Dernière ligne                                      │█▇█ │
+│ Séc│                                                                    │    │
+│ Sig│   ↓ ↑ Défiler  Échap Fermer                                        │    │
+╰────╰────────────────────────────────────────────────────────────────────╯────╯
+ ⏎ Déconnecter  r Analyser  n Nouveau  e Modifier  d Oublier  ? Aide  q Quitter

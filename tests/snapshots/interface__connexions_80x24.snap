@@ -1,0 +1,28 @@
+---
+source: tests/interface.rs
+expression: scene.draw()
+---
+ ≡ hdg-nm   1 Wi-Fi   2 Connexions   3 Appareils            • Internet  Atelier
+╭ Connexions 5 ────────────────────────────────────────────────────────────────╮
+│▌█  Atelier                                • Connecté       Wi-Fi             │
+│ █  Café du Port                                            Wi-Fi             │
+│ █  Partage mobile                                          Wi-Fi             │
+│ =  Bureau filaire                                          Ethernet          │
+│ #  wg-bureau                                               WireGuard  Manuel │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ Atelier ─────────────────────────────────────────────────────────────────────╮
+│ État          Connecté                          ↓ Réception 167,7 Ko/s       │
+│ Type          Wi-Fi                                                      ▃█  │
+│ IPv4          192.0.2.24/24                                             ▆██▂ │
+│ Passerelle    192.0.2.1                                                      │
+│ IPv6          2001:db8::24/64                   ↑ Envoi 181,3 Ko/s           │
+│ Passerelle 6  fe80::1                                                    █ ▃ │
+│ DNS           192.0.2.1                                                 ▇█▇█ │
+│ Interface     wlan0                                                          │
+│ Automatique   Oui                                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ ⏎ Déconnecter  n Nouveau  e Modifier  d Supprimer  ? Aide  q Quitter

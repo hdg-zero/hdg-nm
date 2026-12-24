@@ -1,0 +1,60 @@
+name: Intégration
+
+on:
+  push:
+    branches: [main]
+    paths: &chemins
+      - src/nm/**
+      - src/message.rs
+      - src/model.rs
+      - src/draft.rs
+      - src/wireguard.rs
+      - tests/common/**
+      - tests/integration.sh
+      - tests/network_manager.rs
+      - tests/wifi*
+      - Cargo.*
+      - .github/workflows/integration.yml
+  pull_request:
+    paths: *chemins
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  networkmanager:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: archlinux:latest
+      # NET_ADMIN permet de créer l'interface de test ; KVM accélère la machine virtuelle.
+      options: --cap-add NET_ADMIN --init --device /dev/kvm
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      # Arch ne prend pas en charge les mises à jour partielles : tout est mis à jour.
+      - name: Installer les paquets
+        run: |
+          pacman -Syu --noconfirm --needed --assume-installed initramfs \
+            busybox cpio dnsmasq gcc git hostapd iproute2 iw kmod linux networkmanager \
+            procps-ng qemu-system-x86 rust wpa_supplicant
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: NetworkManager réel
+        run: tests/integration.sh --inside
+
+      - name: Wi-Fi simulé
+        run: tests/wifi.sh --inside

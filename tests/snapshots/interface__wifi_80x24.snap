@@ -1,0 +1,28 @@
+---
+source: tests/interface.rs
+expression: scene.draw()
+---
+ ≡ hdg-nm   1 Wi-Fi   2 Connexions   3 Appareils            • Internet  Atelier
+╭ Wi-Fi 7 ─────────────────────────────────────────────────────────────────────╮
+│▌█  Atelier                          • Connecté       * WPA2/3 5 GHz    88 %  │
+│ ▒  Café du Port                     + Enregistré     * WPA2   2,4 GHz  47 %  │
+│ ▓  Bibliothèque                                        Ouvert 2,4 GHz  64 %  │
+│ ▓  Maison des associations                           * WPA3   5 GHz    71 %  │
+│ ▒  eduroam                                           * 802.1X 5 GHz    58 %  │
+│ ▒  Voisin du dessus                                  * WPA2   2,4 GHz  33 %  │
+│ ░  Imprimante-2F                                       WEP    2,4 GHz  18 %  │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ Atelier ─────────────────────────────────────────────────────────────────────╮
+│ État          Connecté                          ↓ Réception 167,7 Ko/s       │
+│ IPv4          192.0.2.24/24                                              ▃█  │
+│ Passerelle    192.0.2.1                                                 ▆██▂ │
+│ IPv6          2001:db8::24/64                                                │
+│ Passerelle 6  fe80::1                           ↑ Envoi 181,3 Ko/s           │
+│ DNS           192.0.2.1                                                  █ ▃ │
+│ Débit         866 Mbit/s                                                ▇█▇█ │
+│ Sécurité      WPA2/3                                                         │
+│ Signal        88 %                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ ⏎ Déconnecter  r Analyser  n Nouveau  e Modifier  d Oublier  ? Aide  q Quitter
