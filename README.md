@@ -31,16 +31,28 @@ Le programme occupe 4,7 Mo de mémoire, contre 11,2 Mo pour nmtui, et ne réveil
 ## Installer
 
 ```sh
-git clone https://github.com/hdg-zero/hdg-nm
-cd hdg-nm/packaging
-makepkg -si
+curl -LO https://github.com/hdg-zero/hdg-nm/releases/latest/download/hdg-nm-x86_64.pkg.tar.zst
+sudo pacman -U hdg-nm-x86_64.pkg.tar.zst
 ```
 
-Le paquet contient le programme, la page de manuel et les complétions bash, zsh et fish. Sans paquet :
+Le paquet contient le programme, la page de manuel et les complétions bash, zsh et fish. La même commande installe les versions suivantes.
+
+<details>
+<summary>Vérifier l'origine du paquet, ou installer autrement</summary>
+
+Chaque fichier publié a une attestation qui le relie au commit et au flux qui l'ont produit :
 
 ```sh
-cargo install --locked --git https://github.com/hdg-zero/hdg-nm hdg-nm
+gh attestation verify hdg-nm-x86_64.pkg.tar.zst --repo hdg-zero/hdg-nm
 ```
+
+| Autre méthode | Commande |
+|:---|:---|
+| Compiler le paquet | `makepkg -si` dans le dossier `packaging` |
+| Compiler la branche principale | `cargo install --locked --git https://github.com/hdg-zero/hdg-nm hdg-nm` |
+| Binaire statique, toute distribution x86_64 | archive `.tar.gz` de la [dernière version](https://github.com/hdg-zero/hdg-nm/releases/latest) |
+
+</details>
 
 NetworkManager doit être actif (`systemctl enable --now NetworkManager`). Les icônes demandent une [Nerd Font](https://www.nerdfonts.com) ; `hdg-nm --simple` s'en passe.
 

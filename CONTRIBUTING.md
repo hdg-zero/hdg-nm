@@ -38,11 +38,12 @@ Les deux derniers scripts ne touchent pas au réseau de la machine.
 | `ci.yml` | PR et `main`, hors documentation seule | Format, clippy, tests, captures, scripts |
 | `integration.yml` | PR et `main`, si le client D-Bus ou ses tests changent | NetworkManager réel, Wi-Fi simulé |
 | `site.yml` | `main`, si le site ou l'interface change | Publication sur GitHub Pages |
-| `release.yml` | étiquette `v*` | Binaire statique, somme de contrôle, attestation |
+| `release.yml` | étiquette `v*` | Paquet Arch, binaire statique, sommes de contrôle, attestations |
 
 Un nouveau commit annule l'exécution précédente de la même branche. Seule `main` écrit dans le cache, partagé par les PR.
 
 ## Publier une version
 
-1. Mettre à jour `version` dans `Cargo.toml` et dater la section du CHANGELOG.
-2. Fusionner, puis étiqueter : `git tag v0.1.0 && git push origin v0.1.0`.
+1. Mettre à jour `version` dans `Cargo.toml` et `pkgver` dans `packaging/PKGBUILD`, puis dater la section du CHANGELOG. Le flux refuse une étiquette qui ne correspond pas aux trois.
+2. Essayer le paquet : `packaging/build.sh dist` le construit et l'installe dans un conteneur Arch, à partir du dernier commit.
+3. Fusionner, puis étiqueter `main` : `git tag v0.1.0 && git push origin v0.1.0`.

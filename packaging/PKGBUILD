@@ -1,5 +1,5 @@
 # Maintainer: hdg-zero <hdg-zero@pm.me>
-pkgname=hdg-nm-git
+pkgname=hdg-nm
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="Interface NetworkManager en mode texte, alternative à nmtui"
@@ -10,19 +10,10 @@ depends=('glibc' 'libgcc' 'networkmanager')
 makedepends=('cargo' 'git')
 optdepends=('ttf-jetbrains-mono-nerd: icônes de l'\''interface'
             'polkit: autorisation des modifications')
-provides=('hdg-nm')
-conflicts=('hdg-nm')
 # Le profil de publication applique déjà la LTO et retire les symboles.
 options=('!lto' '!debug')
-source=("$pkgname::git+$url.git")
+source=("git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
-
-pkgver() {
-  cd "$pkgname"
-  local version
-  version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-  printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
-}
 
 prepare() {
   cd "$pkgname"

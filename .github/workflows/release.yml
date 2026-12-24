@@ -25,18 +25,19 @@ jobs:
 
       - name: Vérifier la version
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-          [[ "$GITHUB_REF_NAME" == "v$version" ]] || {
-            echo "::error::Étiquette $GITHUB_REF_NAME, mais Cargo.toml annonce $version"
-            exit 1
+          version=${GITHUB_REF_NAME#v}
+          presente() {
+            grep -q "$2" "$1" || {
+              echo "::error file=$1::$1 n'annonce pas la version $version"
+              exit 1
+            }
           }
-          grep -qF "## [$version]" CHANGELOG.md || {
-            echo "::error::Aucune section $version dans CHANGELOG.md"
-            exit 1
-          }
+          presente Cargo.toml "^version = \"$version\"$"
+          presente packaging/PKGBUILD "^pkgver=$version$"
+          presente CHANGELOG.md "^## \[$version\] - "
 
       # Pas de cache : une version publiée est toujours compilée de zéro.
-      - name: Construire
+      - name: Binaire statique
         run: |
           rustup toolchain install stable --profile minimal --target "$CIBLE"
           rustup default stable
@@ -48,11 +49,18 @@ jobs:
           cargo run --locked --example assets -- completions "$dossier/completions"
           cp "target/$CIBLE/release/hdg-nm" README.md CHANGELOG.md LICENSE "$dossier/"
           tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$dossier.tar.gz" "$dossier"
-          sha256sum "$dossier.tar.gz" > "$dossier.tar.gz.sha256"
+          mkdir publication
+          mv "$dossier.tar.gz" publication/
+
+      - name: Paquet Arch
+        run: packaging/build.sh publication
+
+      - name: Sommes de contrôle
+        run: cd publication && sha256sum -- * > SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: hdg-nm-*.tar.gz
+          subject-path: publication/hdg-nm-*
 
       - name: Publier
         env:
@@ -60,6 +68,6 @@ jobs:
         run: |
           awk -v version="${GITHUB_REF_NAME#v}" \
             '/^## \[/ { found = index($0, "[" version "]") } found && !/^## \[/' \
-            CHANGELOG.md > notes.md
+            CHANGELOG.md | grep -v '^\[.*\]: ' > notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md \
-            hdg-nm-*.tar.gz hdg-nm-*.sha256
+            publication/*

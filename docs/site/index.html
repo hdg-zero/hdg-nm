@@ -48,13 +48,13 @@
   <div class="colonnes">
     <div>
       <h3>Paquet</h3>
-      <pre class="code"><code>git clone https://github.com/hdg-zero/hdg-nm
-cd hdg-nm/packaging
-makepkg -si</code></pre>
+      <pre class="code"><code>url=https://github.com/hdg-zero/hdg-nm/releases/latest/download
+curl -LO $url/hdg-nm-x86_64.pkg.tar.zst
+sudo pacman -U hdg-nm-x86_64.pkg.tar.zst</code></pre>
       <p>Installe le programme, sa page de manuel et les complétions bash, zsh et fish.</p>
     </div>
     <div>
-      <h3>Binaire seul</h3>
+      <h3>Depuis les sources</h3>
       <pre class="code"><code>cargo install --locked --git \
   https://github.com/hdg-zero/hdg-nm hdg-nm</code></pre>
       <p>NetworkManager doit être actif : <code>systemctl enable --now NetworkManager</code>. Une police Nerd Font fournit les icônes ; sans elle, lancer <code>hdg-nm --simple</code>.</p>
