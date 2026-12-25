@@ -25,11 +25,14 @@ Modal {
         }
     }
 
+    // Un mot de passe ne reste pas en mémoire après la fermeture.
+    onVisibleChanged: if (!visible) last = null
+
     Rectangle {
         Layout.alignment: Qt.AlignHCenter
         implicitWidth: 228
         implicitHeight: 228
-        radius: Theme.radiusCard
+        radius: Theme.radius
         color: Theme.textPrimary
         Accessible.role: Accessible.Graphic
         Accessible.name: qsTr("Code QR")

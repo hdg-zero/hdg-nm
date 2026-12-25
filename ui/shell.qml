@@ -123,38 +123,30 @@ ShellRoot {
                     compact: window.width < 760
                     onSelected: name => window.show(name)
                 }
-                ColumnLayout {
-                    spacing: 0
+                FocusScope {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    focus: true
 
-                    Toolbar {
-                        Layout.fillWidth: true
-                        enabled: !window.editing
+                    NetworksPage {
+                        focus: true
+                        shown: window.view !== "machine" && !window.detailed && !window.editing
+                        view: window.view === "machine" ? "wifi" : window.view
                         onScanned: window.scan()
                         onAdded: window.adding = true
                     }
-                    FocusScope {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        focus: true
-
-                        NetworksPage {
-                            focus: true
-                            shown: window.view !== "machine" && !window.detailed && !window.editing
-                            view: window.view === "machine" ? "wifi" : window.view
-                        }
-                        MachinePage {
-                            shown: window.view === "machine" && !window.detailed && !window.editing
-                        }
-                        DetailPage {
-                            shown: window.detailed && !window.editing
-                            parentTitle: window.viewTitle
-                        }
-                        EditorPage {
-                            id: editor
-                        }
-
-                        Toast {}
+                    MachinePage {
+                        shown: window.view === "machine" && !window.detailed && !window.editing
                     }
+                    DetailPage {
+                        shown: window.detailed && !window.editing
+                        parentTitle: window.viewTitle
+                    }
+                    EditorPage {
+                        id: editor
+                    }
+
+                    Toast {}
                 }
             }
 
@@ -183,7 +175,7 @@ ShellRoot {
                 UiText {
                     anchors.centerIn: parent
                     text: qsTr("Déposer un fichier WireGuard")
-                    font.pixelSize: Theme.fontSizeBrand
+                    font.pixelSize: Theme.fontSizeHeading
                 }
             }
         }

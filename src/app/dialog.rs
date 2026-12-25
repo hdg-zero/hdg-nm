@@ -94,7 +94,7 @@ pub struct Share {
 
 impl Share {
     pub fn new(ssid: Ssid, password: Secret, hidden: bool) -> Option<Self> {
-        let matrix = share::encode(&share::payload(&ssid, &password, hidden))?;
+        let matrix = share::encode(&share::payload(&ssid, &password, hidden)?)?;
         Some(Self {
             ssid,
             password,

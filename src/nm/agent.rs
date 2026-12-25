@@ -9,6 +9,7 @@
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex, PoisonError},
+    time::{Duration, Instant},
 };
 
 use tokio::sync::{mpsc::UnboundedSender, oneshot};
@@ -30,6 +31,9 @@ pub(super) const IDENTIFIER: &str = "io.github.hdg-zero.hdg-nm";
 const ALLOW_INTERACTION: u32 = 0x1;
 const REQUEST_NEW: u32 = 0x2;
 
+/// Délai pendant lequel un échec est attribué à l'annulation qui le précède.
+const CANCEL_WINDOW: Duration = Duration::from_secs(5);
+
 type Answer = Option<Vec<(String, Secret)>>;
 
 struct Pending {
@@ -43,7 +47,7 @@ struct State {
     next: u64,
     pending: HashMap<u64, Pending>,
     /// L'utilisateur vient d'annuler : l'échec qui suit n'est pas une erreur à signaler.
-    cancelled: bool,
+    cancelled: Option<Instant>,
 }
 
 /// Demandes en attente, partagées entre l'agent D-Bus et la boucle de commandes.
@@ -58,7 +62,7 @@ impl Requests {
     pub(super) fn answer(&self, id: u64, answer: Answer) {
         let mut state = self.state();
         if let Some(pending) = state.pending.remove(&id) {
-            state.cancelled = answer.is_none();
+            state.cancelled = answer.is_none().then(Instant::now);
             // Le demandeur a pu renoncer entre-temps : la réponse est alors sans objet.
             let _ = pending.reply.send(answer);
         }
@@ -66,7 +70,15 @@ impl Requests {
 
     /// Lit et efface le marqueur d'annulation.
     pub(super) fn take_cancelled(&self) -> bool {
-        std::mem::take(&mut self.state().cancelled)
+        let cancelled = self.state().cancelled.take();
+        cancelled.is_some_and(|instant| instant.elapsed() < CANCEL_WINDOW)
+    }
+
+    /// Abandonne toutes les demandes : le service qui les a faites n'existe plus.
+    pub(super) fn clear(&self) {
+        let mut state = self.state();
+        state.pending.clear();
+        state.cancelled = None;
     }
 
     fn open(&self, path: &str, setting: &str) -> (u64, oneshot::Receiver<Answer>) {

@@ -26,6 +26,8 @@ Page {
     shown: current !== null
     onCurrentChanged: if (current !== null) editor = current
     onShownChanged: if (shown) view.contentY = 0
+    // Un mot de passe ne reste pas en mémoire après l'enregistrement.
+    onVisibleChanged: if (!visible) editor = null
 
     function save() {
         Bridge.request("accept");
@@ -35,12 +37,13 @@ Page {
         anchors.fill: parent
         spacing: 0
 
+        // Même gouttière que la colonne : le titre reste en vue pendant le défilement.
         PageTitle {
-            Layout.margins: Theme.spacingLg
-            Layout.bottomMargin: 0
+            Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: view.columnWidth
+            Layout.topMargin: view.margin
             focus: true
             title: root.editor?.title ?? ""
-            detail: root.editor?.leaving ? "" : qsTr("Ctrl+S enregistre, Échap revient")
             parentTitle: qsTr("abandonner")
             onReturned: Bridge.request("cancel")
 
@@ -73,7 +76,7 @@ Page {
             Repeater {
                 model: ScriptModel { values: (root.editor?.sections ?? []).map(section => section.title) }
 
-                Panel {
+                Section {
                     id: section
                     required property string modelData
 

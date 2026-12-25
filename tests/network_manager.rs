@@ -256,6 +256,53 @@ async fn import_wireguard() {
     client.delete("hdg-tunnel").await;
 }
 
+/// Tout processus peut adresser un signal au client : seul celui de `NetworkManager` compte.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "demande un bus système"]
+async fn signal_usurpe_ignore() {
+    let mut client = Client::connect().await;
+    let bus = |arguments: &[&str]| {
+        let output = Process::new("dbus-send")
+            .arg("--system")
+            .args(arguments)
+            .output()
+            .expect("dbus-send installé");
+        assert!(output.status.success(), "{arguments:?}");
+        String::from_utf8(output.stdout).expect("UTF-8")
+    };
+    let names = bus(&[
+        "--print-reply=literal",
+        "--dest=org.freedesktop.DBus",
+        "/",
+        "org.freedesktop.DBus.ListNames",
+    ]);
+    for name in names
+        .split_whitespace()
+        .filter(|name| name.starts_with(':'))
+    {
+        bus(&[
+            "--type=signal",
+            &format!("--dest={name}"),
+            "/org/freedesktop/NetworkManager/Devices/1",
+            "org.freedesktop.NetworkManager.Device.StateChanged",
+            "uint32:120",
+            "uint32:100",
+            "uint32:7",
+        ]);
+    }
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    // Une vraie erreur sert de repère : la fausse serait arrivée avant.
+    client.send(Command::ImportWireGuard("/absent.conf".into()));
+    client
+        .until("fichier absent", |c| !c.errors().is_empty())
+        .await;
+    assert!(
+        client.errors()[0].contains("introuvable"),
+        "{:?}",
+        client.errors()
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "redémarre NetworkManager"]
 async fn reprise_apres_redemarrage() {

@@ -7,10 +7,9 @@ AbstractButton {
     id: root
 
     property string glyph: ""
-    property string badge: ""
     property bool current: false
     property bool compact: false
-    readonly property bool lit: current || hovered
+    readonly property color ink: current ? Theme.textPrimary : hovered ? Theme.textSecondary : Theme.textMuted
 
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
@@ -26,57 +25,27 @@ AbstractButton {
     }
 
     background: Rectangle {
-        radius: 8
-        color: root.current ? Theme.withAlpha(Theme.accent, 0.12) : root.hovered ? Theme.elevated : "transparent"
+        radius: Theme.radius
+        color: root.current ? Theme.control : "transparent"
 
-        Rectangle {
-            visible: root.current
-            y: 6
-            width: 3
-            height: parent.height - 12
-            radius: 2
-            color: Theme.accent
-        }
-        FocusRing {
-            radius: 8
-            visible: root.visualFocus
-        }
+        FocusRing { visible: root.visualFocus }
     }
     contentItem: Item {
         Glyph {
-            id: glyph
             anchors.verticalCenter: parent.verticalCenter
-            x: root.compact ? (parent.width - width) / 2 : 9
+            x: root.compact ? (parent.width - width) / 2 : 10
             size: 17
             text: root.glyph
-            color: root.current ? Theme.accent : root.lit ? Theme.textPrimary : Theme.textSecondary
+            color: root.current ? Theme.accent : root.ink
         }
         UiText {
             visible: !root.compact
             anchors.verticalCenter: parent.verticalCenter
-            x: 38
-            width: parent.width - x - count.width - 14
+            x: 42
+            width: parent.width - x - 10
             text: root.text
-            color: root.lit ? Theme.textPrimary : Theme.textSecondary
+            color: root.ink
             font.pixelSize: Theme.fontSizeName
-        }
-        Rectangle {
-            id: count
-            visible: !root.compact && root.badge !== ""
-            anchors.verticalCenter: parent.verticalCenter
-            x: parent.width - width - 8
-            width: Math.max(18, number.implicitWidth + 12)
-            height: 18
-            radius: 9
-            color: root.current ? Theme.withAlpha(Theme.accent, 0.16) : Theme.elevated
-
-            UiText {
-                id: number
-                anchors.centerIn: parent
-                text: root.badge
-                color: root.current ? Theme.accent : Theme.textMuted
-                font.pixelSize: Theme.fontSizeMono
-            }
         }
     }
 }

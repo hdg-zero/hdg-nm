@@ -5,7 +5,7 @@ use hdg_nm::{
     app::{App, Target, View, dialog::Dialog, keymap::Action},
     demo::{Demo, WRONG_PASSWORD},
     input::{Key, Mouse},
-    message::{Command, Event, Level, SecretField, SecretRequest},
+    message::{Command, Event, Level, Notice, SecretField, SecretRequest},
     model::{Phase, Secret},
     ui::{self, theme::Theme},
 };
@@ -324,6 +324,26 @@ fn panne_puis_reprise() {
         assert_eq!(scene.app.on_key(Key::Char(key)), []);
     }
     assert!(scene.app.dialog.is_none());
+}
+
+/// La première synchronisation de l'heure, à la connexion, peut faire reculer l'horloge.
+#[test]
+fn horloge_reculee() {
+    let mut scene = Scene::new(View::Wifi);
+    scene.press(&[Key::Char('r')]);
+    assert!(scene.app.scanning);
+    scene.app.notify(Notice::info("message"));
+    let earlier = scene.now - 86_400_000;
+    let counters = |total| Event::Counters(vec![("wlan0".into(), total, total)]);
+    scene.app.on_event(counters(1_000));
+    for (elapsed, total) in [(0, 2_000), (1_000, 5_000)] {
+        scene.app.on_tick(earlier + elapsed);
+        scene.app.on_event(counters(total));
+    }
+    let traffic = scene.app.traffic("wlan0").expect("débit mesuré");
+    assert_eq!(traffic.received.back(), Some(&3_000));
+    scene.app.on_tick(earlier + 11_000);
+    assert!(scene.app.notice.is_none() && !scene.app.scanning);
 }
 
 #[test]

@@ -110,12 +110,15 @@ pub struct Traffic {
 impl Traffic {
     fn record(&mut self, now: u64, received: u64, sent: u64) {
         if let Some((then, old_received, old_sent)) = self.last {
-            let elapsed = now.saturating_sub(then);
-            if elapsed == 0 {
+            if now == then {
                 return;
             }
-            // Un compteur remis à zéro (interface recréée) ne doit pas produire de pic.
-            let rate = |new: u64, old: u64| new.saturating_sub(old).saturating_mul(1000) / elapsed;
+            // Un compteur remis à zéro (interface recréée) ou une horloge reculée ne doit pas
+            // produire de pic.
+            let rate = |new: u64, old: u64| {
+                let volume = new.saturating_sub(old).saturating_mul(1000);
+                now.checked_sub(then).map_or(0, |elapsed| volume / elapsed)
+            };
             for (series, value) in [
                 (&mut self.received, rate(received, old_received)),
                 (&mut self.sent, rate(sent, old_sent)),
@@ -265,6 +268,11 @@ impl App {
     // --- Horloge et événements ---------------------------------------------------------
 
     pub fn on_tick(&mut self, now: u64) {
+        // L'horloge recule parfois quand la machine se synchronise, justement en rejoignant un
+        // réseau : les échéances reculent avec elle.
+        let back = self.now.saturating_sub(now);
+        self.notice_until = self.notice_until.saturating_sub(back);
+        self.scan_until = self.scan_until.saturating_sub(back);
         self.now = now;
         if self.notice.is_some() && now >= self.notice_until {
             self.notice = None;

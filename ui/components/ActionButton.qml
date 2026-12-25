@@ -6,56 +6,43 @@ import "../theme"
 AbstractButton {
     id: root
 
-    property string glyph: ""
     property bool primary: false
     property bool danger: false
     property bool busy: false
+    readonly property bool lit: hovered || pressed
     readonly property color ink: primary ? Theme.accentInk : danger ? Theme.danger : Theme.textPrimary
 
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    leftPadding: 11
-    rightPadding: 11
-    implicitHeight: 29
+    leftPadding: 13
+    rightPadding: 13
+    implicitHeight: 30
     opacity: enabled ? 1 : 0.4
     Accessible.name: text
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     background: Rectangle {
-        radius: Theme.radiusControl
-        color: root.primary ? (root.hovered || root.pressed ? Theme.accentHover : Theme.accent)
-            : root.danger ? Theme.withAlpha(Theme.danger, root.hovered ? 0.18 : 0.08)
-            : root.pressed ? Theme.pressed : root.hovered ? Theme.hover : Theme.elevated
-        border.width: 1
-        border.color: root.primary ? Theme.accentHover
-            : root.danger ? Theme.withAlpha(Theme.danger, 0.45) : Theme.lineStrong
+        radius: Theme.radius
+        color: root.primary ? (root.lit ? Theme.accentHover : Theme.accent)
+            : root.lit ? Theme.controlHover : Theme.control
 
         Behavior on color { ColorAnimation { duration: Theme.animDuration } }
 
         FocusRing {
             anchors.margins: root.primary ? -3 : 0
-            radius: Theme.radiusControl - anchors.margins
+            radius: Theme.radius - anchors.margins
             visible: root.visualFocus
         }
     }
 
     contentItem: Row {
-        spacing: 6
+        spacing: 7
 
         Spinner {
             visible: root.busy
             anchors.verticalCenter: parent.verticalCenter
-            size: 14
-            color: root.ink
-        }
-        Glyph {
-            visible: root.glyph !== "" && !root.busy
-            anchors.verticalCenter: parent.verticalCenter
-            width: 15
-            height: 15
-            size: 14
-            text: root.glyph
+            size: 13
             color: root.ink
         }
         UiText {

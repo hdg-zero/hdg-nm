@@ -22,9 +22,7 @@ AbstractButton {
 
     background: Rectangle {
         radius: height / 2
-        color: root.checked ? Theme.accent : Theme.elevated
-        border.width: 1
-        border.color: root.checked ? Theme.accent : Theme.lineModal
+        color: root.checked ? Theme.accent : Theme.controlHover
 
         Behavior on color { ColorAnimation { duration: Theme.animDuration } }
 

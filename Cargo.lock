@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "hdg-nm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64",
  "clap",
@@ -392,6 +392,7 @@ dependencies = [
  "insta",
  "qrcode",
  "ratatui",
+ "rustix",
  "serde",
  "serde_json",
  "tokio",

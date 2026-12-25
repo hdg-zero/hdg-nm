@@ -50,8 +50,11 @@ pub enum Request {
     Toggle {
         field: String,
     },
-    /// Valide le dialogue ouvert, avec les réponses d'une question.
+    /// Valide le dialogue ouvert. Une réponse nomme sa question : si une autre l'a remplacée
+    /// entre-temps, le mot de passe saisi ne lui est pas transmis.
     Accept {
+        #[serde(default)]
+        id: Option<String>,
         #[serde(default)]
         values: Vec<String>,
     },
@@ -75,7 +78,6 @@ pub struct State {
     /// Faux tant que `NetworkManager` n'a rien répondu.
     pub ready: bool,
     pub unavailable: Option<String>,
-    pub summary: String,
     pub hostname: String,
     /// Version de `NetworkManager`.
     pub version: String,
@@ -129,7 +131,7 @@ pub struct Item {
     pub id: String,
     pub kind: &'static str,
     pub name: String,
-    /// Repère technique : bande et canal, interface ou pilote.
+    /// Repère technique : bande ou interface.
     pub caption: String,
     /// Sécurité, type, ou raison qui empêche de se connecter.
     pub detail: String,
@@ -137,16 +139,13 @@ pub struct Item {
     pub state: String,
     /// Connecté, mais sans accès complet à Internet.
     pub limited: bool,
-    /// Force du signal en pourcentage, et de 0 à 4.
-    pub strength: Option<u8>,
+    /// Force du signal, de 0 à 4.
     pub bars: Option<u8>,
-    /// Un mot de passe sera demandé.
-    pub locked: bool,
     pub status: Status,
     /// Libellé du bouton principal ; absent si rien n'est possible.
     pub action: Option<&'static str>,
-    /// Valeurs à lire d'un coup d'œil : adresse, passerelle, débit.
-    pub metrics: Vec<(&'static str, String)>,
+    /// Valeurs à lire d'un coup d'œil : adresse et débit.
+    pub highlights: Vec<String>,
 }
 
 /// Page d'une ligne. L'état y est toujours rempli.

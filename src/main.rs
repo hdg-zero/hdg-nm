@@ -11,6 +11,7 @@ use hdg_nm::{
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    protect_memory();
     let result = match &cli.command {
         Some(Mode::Ui(window)) => gui::open(window.toggle, window.demo),
         Some(Mode::Bridge { demo }) => gui::serve(*demo),
@@ -29,4 +30,17 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Interdit l'image mémoire en cas de plantage, y compris à la fenêtre lancée ensuite : elle
+/// conserverait sur le disque les mots de passe saisis.
+fn protect_memory() {
+    use rustix::process::{Resource, Rlimit, setrlimit};
+
+    let none = Rlimit {
+        current: Some(0),
+        maximum: Some(0),
+    };
+    // Abaisser une limite est toujours permis ; un refus n'empêche pas de travailler.
+    let _ = setrlimit(Resource::Core, none);
 }

@@ -93,10 +93,11 @@ async fn exchange(demo: bool) -> io::Result<()> {
     let mut shown = String::new();
     loop {
         session.on_tick(now());
-        let state = serde_json::to_string(&session.state())?;
+        let mut state = serde_json::to_string(&session.state())?;
+        state.push('\n');
         if state != shown {
             // Une fenêtre fermée n'a plus rien à lire.
-            if writeln!(io::stdout(), "{state}").is_err() {
+            if io::stdout().write_all(state.as_bytes()).is_err() {
                 break;
             }
             shown = state;

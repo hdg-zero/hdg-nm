@@ -30,7 +30,7 @@ Page {
         item = current;
     }
 
-    // Panneaux empilés dans une colonne, dans l'ordre de `names`.
+    // Rubriques empilées dans une colonne, dans l'ordre de `names`.
     component Facts: ColumnLayout {
         id: facts
 
@@ -41,12 +41,12 @@ Page {
         Layout.fillWidth: true
         Layout.preferredWidth: 1
         Layout.alignment: Qt.AlignTop
-        spacing: Theme.spacingMd
+        spacing: Theme.spacingXl
 
         Repeater {
             model: facts.sections.length
 
-            Panel {
+            Section {
                 id: section
                 required property int index
                 readonly property var rows: facts.sections[index]?.rows ?? []
@@ -54,7 +54,6 @@ Page {
                 spacing: 0
                 title: facts.sections[index]?.title ?? ""
 
-                Item { implicitHeight: 5 }
                 Repeater {
                     model: section.rows.length
 
@@ -76,36 +75,22 @@ Page {
         PageTitle {
             focus: true
             title: root.item?.name ?? ""
+            status: root.item?.state ?? ""
+            tint: Theme.status(root.item)
             detail: [root.item?.detail, root.item?.caption].filter(part => part).join(" · ")
             parentTitle: root.parentTitle
             onReturned: Bridge.request("open", { id: null })
 
-            StateBadge {
-                visible: root.wide && text !== ""
-                item: root.item
-            }
-            ActionButton {
-                visible: root.wide && root.item?.profile != null
+            IconButton {
+                visible: root.item?.profile != null
                 glyph: Glyphs.edit
-                text: qsTr("Modifier")
+                text: qsTr("Modifier (E)")
                 onClicked: Bridge.request("edit", { id: root.item.id })
             }
             IconButton {
-                visible: !root.wide && root.item?.profile != null
-                glyph: Glyphs.edit
-                text: qsTr("Modifier")
-                onClicked: Bridge.request("edit", { id: root.item.id })
-            }
-            ActionButton {
-                visible: root.wide && (root.item?.profile?.shareable ?? false)
+                visible: root.item?.profile?.shareable ?? false
                 glyph: Glyphs.share
-                text: qsTr("Partager")
-                onClicked: Bridge.request("share", { id: root.item.id })
-            }
-            IconButton {
-                visible: !root.wide && (root.item?.profile?.shareable ?? false)
-                glyph: Glyphs.share
-                text: qsTr("Partager")
+                text: qsTr("Partager (P)")
                 onClicked: Bridge.request("share", { id: root.item.id })
             }
             ActionButton {
@@ -119,54 +104,50 @@ Page {
         }
 
         // --- Débit ---------------------------------------------------------------------------
-        Panel {
+        RowLayout {
             visible: root.item?.traffic != null
-            title: qsTr("Débit")
+            Layout.fillWidth: true
+            spacing: Theme.spacingXl
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.spacingLg
+            Repeater {
+                model: [
+                    { key: "received", glyph: Glyphs.receive, label: qsTr("Réception"), color: Theme.accent },
+                    { key: "sent", glyph: Glyphs.send, label: qsTr("Envoi"), color: Theme.textSecondary }
+                ]
 
-                Repeater {
-                    model: [
-                        { key: "received", glyph: Glyphs.receive, label: qsTr("Réception"), color: Theme.accent },
-                        { key: "sent", glyph: Glyphs.send, label: qsTr("Envoi"), color: Theme.success }
-                    ]
+                ColumnLayout {
+                    id: flow
+                    required property var modelData
+                    readonly property var series: root.item?.traffic?.[modelData.key] ?? null
 
-                    ColumnLayout {
-                        id: flow
-                        required property var modelData
-                        readonly property var series: root.item?.traffic?.[modelData.key] ?? null
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    spacing: 6
 
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        spacing: 6
+                    RowLayout {
+                        spacing: 5
 
-                        RowLayout {
-                            spacing: 5
-
-                            Glyph {
-                                size: 12
-                                text: flow.modelData.glyph
-                                color: flow.modelData.color
-                            }
-                            UiText {
-                                text: flow.modelData.label
-                                muted: true
-                                font.pixelSize: Theme.fontSizeSmall
-                            }
-                            UiText {
-                                Layout.fillWidth: true
-                                text: flow.series?.label ?? ""
-                                font.weight: Font.Medium
-                                font.features: ({ tnum: 1 })
-                            }
-                        }
-                        Sparkline {
-                            Layout.fillWidth: true
-                            values: flow.series?.values ?? []
+                        Glyph {
+                            size: 12
+                            text: flow.modelData.glyph
                             color: flow.modelData.color
                         }
+                        UiText {
+                            text: flow.modelData.label
+                            muted: true
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                        UiText {
+                            Layout.fillWidth: true
+                            text: flow.series?.label ?? ""
+                            font.weight: Font.Medium
+                            font.features: ({ tnum: 1 })
+                        }
+                    }
+                    Sparkline {
+                        Layout.fillWidth: true
+                        values: flow.series?.values ?? []
+                        color: flow.modelData.color
                     }
                 }
             }
@@ -176,15 +157,15 @@ Page {
         GridLayout {
             Layout.fillWidth: true
             columns: root.wide ? 2 : 1
-            columnSpacing: Theme.spacingMd
-            rowSpacing: Theme.spacingMd
+            columnSpacing: Theme.spacingXl
+            rowSpacing: Theme.spacingXl
 
             Facts { names: ["Adresses", "Profil"] }
             Facts { names: ["Signal", "Carte"] }
         }
 
         // --- Réglages ------------------------------------------------------------------------
-        Panel {
+        Section {
             visible: root.item?.profile != null
             title: qsTr("Réglages")
             spacing: Theme.spacingMd
@@ -195,7 +176,6 @@ Page {
                 checked: root.item?.profile?.autoconnect ?? false
                 onToggled: Bridge.request("toggle-autoconnect", { id: root.item.id })
             }
-            Rule {}
             // Supprimer demande une confirmation : le mot de passe sera à saisir de nouveau.
             Flow {
                 Layout.fillWidth: true
@@ -203,7 +183,6 @@ Page {
 
                 ActionButton {
                     danger: true
-                    glyph: Glyphs.remove
                     text: root.confirming ? qsTr("Confirmer la suppression") : qsTr("Supprimer ce profil")
                     onClicked: {
                         if (!root.confirming) {

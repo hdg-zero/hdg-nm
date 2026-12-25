@@ -11,6 +11,7 @@ mod snapshot;
 
 use std::{
     collections::{HashMap, HashSet},
+    io::Read as _,
     num::NonZeroUsize,
     path::{Path, PathBuf},
     time::Duration,
@@ -90,6 +91,8 @@ pub async fn run(
 
 struct Session {
     bus: Connection,
+    /// Nom unique du service sur le bus, absent s'il est arrêté.
+    owner: Option<String>,
     events: UnboundedSender<Event>,
     /// Réglages déjà lus ; invalidés profil par profil.
     settings: HashMap<Id, Settings>,
@@ -123,10 +126,15 @@ async fn session(
     let mut owners = dbus
         .receive_name_owner_changed_with_args(&[(0, SERVICE)])
         .await?;
-    let running = dbus.name_has_owner(SERVICE.try_into()?).await?;
+    let owner = match dbus.get_name_owner(SERVICE.try_into()?).await {
+        Ok(owner) => Some(owner.to_string()),
+        Err(zbus::fdo::Error::NameHasNoOwner(_)) => None,
+        Err(error) => return Err(error.into()),
+    };
 
     let mut session = Session {
         bus: connection,
+        owner,
         events: events.clone(),
         settings: HashMap::new(),
         last: Snapshot::default(),
@@ -135,7 +143,7 @@ async fn session(
     let (reports, mut inbox) = unbounded_channel();
     let mut workers = JoinSet::new();
     let mut refresh_at = None;
-    if running {
+    if session.owner.is_some() {
         session.greet().await;
         refresh_at = Some(Instant::now());
     } else {
@@ -174,11 +182,13 @@ async fn session(
             Some(_) = workers.join_next() => {}
             Some(Report::Provisional { active, profile }) = inbox.recv() => {
                 session.provisional.insert(active, profile);
+                // L'activation a pu aboutir ou échouer avant ce compte rendu.
+                refresh_at.get_or_insert_with(|| Instant::now() + DEBOUNCE);
             },
             signal = signals.next() => match signal {
                 Some(Ok(message)) => {
-                    if session.on_signal(&message, &requests).await && refresh_at.is_none() {
-                        refresh_at = Some(Instant::now() + DEBOUNCE);
+                    if session.on_signal(&message, &requests) {
+                        refresh_at.get_or_insert_with(|| Instant::now() + DEBOUNCE);
                     }
                 }
                 Some(Err(_)) => {}
@@ -187,7 +197,9 @@ async fn session(
             Some(change) = owners.next() => {
                 session.settings.clear();
                 session.provisional.clear();
-                if change.args()?.new_owner().is_some() {
+                requests.clear();
+                session.owner = change.args()?.new_owner().as_ref().map(ToString::to_string);
+                if session.owner.is_some() {
                     session.greet().await;
                     refresh_at = Some(Instant::now() + DEBOUNCE);
                 } else {
@@ -273,6 +285,15 @@ impl Session {
                 }
             }
         }
+        for (_, profile) in self
+            .provisional
+            .extract_if(|active, _| snapshot::activation(&objects, active).is_none())
+        {
+            discard(&self.bus, profile);
+        }
+        self.provisional.retain(|active, _| {
+            snapshot::activation(&objects, active) != Some(snapshot::ACTIVATED)
+        });
         let mut snapshot = snapshot::build(&objects, &self.settings);
         if snapshot.hostname.is_empty() {
             snapshot.hostname = std::fs::read_to_string("/proc/sys/kernel/hostname")
@@ -280,22 +301,25 @@ impl Session {
                 .unwrap_or_default();
         }
         if snapshot != self.last {
-            self.last = snapshot.clone();
-            self.send(Event::Snapshot(Box::new(snapshot)));
-        } else if snapshot == Snapshot::default() {
+            self.last.clone_from(&snapshot);
             self.send(Event::Snapshot(Box::new(snapshot)));
         }
         Ok(())
     }
 
     /// Traite un signal ; renvoie vrai si l'état affiché a pu changer.
-    async fn on_signal(&mut self, message: &Message, requests: &Requests) -> bool {
+    fn on_signal(&mut self, message: &Message, requests: &Requests) -> bool {
         let header = message.header();
         let (Some(interface), Some(member), Some(path)) =
             (header.interface(), header.member(), header.path())
         else {
             return false;
         };
+        // Un message adressé directement échappe au filtre du bus : tout processus de la
+        // machine pourrait sinon annoncer un faux échec.
+        if header.sender().map(zbus::names::UniqueName::as_str) != self.owner.as_deref() {
+            return false;
+        }
         let interface = interface
             .as_str()
             .strip_prefix("org.freedesktop.NetworkManager.")
@@ -345,13 +369,12 @@ impl Session {
                 let active = Id::new(path.as_str());
                 match body {
                     // Première connexion réussie : le profil est conservé.
-                    Ok((2, _)) => {
+                    Ok((snapshot::ACTIVATED, _)) => {
                         self.provisional.remove(&active);
                     }
-                    Ok((4, _)) => {
+                    Ok((snapshot::DEACTIVATED, _)) => {
                         if let Some(profile) = self.provisional.remove(&active) {
-                            // Ne pas accumuler un profil par faute de frappe.
-                            let _ = delete(&self.bus, &profile).await;
+                            discard(&self.bus, profile);
                         }
                     }
                     _ => {}
@@ -593,7 +616,7 @@ impl Worker {
             }
             _ => {
                 return Err(Failure(
-                    "Un réseau d'entreprise ne se partage pas par code QR.".into(),
+                    "Cette protection ne se partage pas par code QR.".into(),
                 ));
             }
         };
@@ -620,7 +643,10 @@ impl Worker {
                 "« {shown} » n'est pas un fichier de configuration WireGuard."
             )));
         }
-        let text = std::fs::read_to_string(&path)
+        // La limite vaut aussi pour un fichier qui grandit entre les deux lectures.
+        let mut text = String::new();
+        std::fs::File::open(&path)
+            .and_then(|file| file.take(MAX_IMPORT).read_to_string(&mut text))
             .map_err(|error| format!("Lecture de « {shown} » impossible : {}.", reason(&error)))?;
         let tunnel = wireguard::parse(stem, &text)?;
         let mut settings = settings::wireguard(&tunnel);
@@ -720,6 +746,15 @@ fn has_no_secrets(error: &zbus::Error) -> bool {
 
 async fn delete(bus: &Connection, id: &Id) -> zbus::Result<()> {
     proxy(bus, id).await?.delete().await
+}
+
+/// Supprime en arrière-plan le profil d'une première connexion manquée, pour ne pas en
+/// accumuler un par faute de frappe.
+fn discard(bus: &Connection, profile: Id) {
+    let bus = bus.clone();
+    tokio::spawn(async move {
+        let _ = delete(&bus, &profile).await;
+    });
 }
 
 async fn scan(bus: &Connection) -> zbus::Result<()> {

@@ -1,9 +1,6 @@
 UiText 1.0 UiText.qml
 Glyph 1.0 Glyph.qml
 Logo 1.0 Logo.qml
-Rule 1.0 Rule.qml
-Badge 1.0 Badge.qml
-Meter 1.0 Meter.qml
 Spinner 1.0 Spinner.qml
 FocusRing 1.0 FocusRing.qml
 ActionButton 1.0 ActionButton.qml
@@ -15,8 +12,8 @@ InputField 1.0 InputField.qml
 ChoiceRow 1.0 ChoiceRow.qml
 SettingRow 1.0 SettingRow.qml
 InfoRow 1.0 InfoRow.qml
-Panel 1.0 Panel.qml
-Metrics 1.0 Metrics.qml
+Section 1.0 Section.qml
+StatusLine 1.0 StatusLine.qml
 Sparkline 1.0 Sparkline.qml
 Notice 1.0 Notice.qml
 Page 1.0 Page.qml

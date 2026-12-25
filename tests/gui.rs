@@ -80,7 +80,8 @@ impl Window {
     }
 
     fn accept(&mut self, values: &[&str]) {
-        self.ask(&json!({ "method": "accept", "values": values }));
+        let id = self.state()["dialog"]["id"].clone();
+        self.ask(&json!({ "method": "accept", "id": id, "values": values }));
     }
 
     fn field(&self, key: &str) -> Value {
@@ -162,6 +163,25 @@ fn mot_de_passe_refuse_puis_abandon() {
     );
 }
 
+/// NetworkManager peut retirer une question et en poser une autre pendant la saisie.
+#[test]
+fn reponse_a_une_question_remplacee() {
+    let mut window = Window::new();
+    window.on("activate", "Voisin du dessus");
+    let stale = window.state()["dialog"]["id"].clone();
+    window.ask(&json!({ "method": "cancel" }));
+    window.on("activate", "Atelier");
+    window.on("activate", "Maison des associations");
+    let sent = window.sent.len();
+    for id in [stale, Value::Null] {
+        window.ask(&json!({ "method": "accept", "id": id, "values": ["mot de passe"] }));
+        let dialog = window.state()["dialog"].clone();
+        assert_eq!(dialog["title"], "Maison des associations");
+        assert_eq!(dialog["fields"][0]["value"], "");
+    }
+    assert_eq!(window.sent.len(), sent, "aucun mot de passe transmis");
+}
+
 #[test]
 fn reseau_d_entreprise_ouvre_l_editeur() {
     let mut window = Window::new();
@@ -184,7 +204,7 @@ fn modifier_un_profil() {
     window.accept(&[]);
     assert!(window.field("Ip(V4, Addresses)")["error"].is_string());
     window.ask(&json!({
-        "method": "set-text", "field": "Ip(V4, Addresses)", "value": "192.0.2.9/24"
+        "method": "set-text", "field": "Ip(V4, Addresses)", "value": "192.0.2.9/24\n"
     }));
     assert!(window.field("Ip(V4, Addresses)")["error"].is_null());
     window.ask(&json!({ "method": "toggle", "field": "Autoconnect" }));
@@ -327,7 +347,10 @@ fn demandes_aleatoires() {
             9 => json!({ "method": "set-text", "field": field, "value": "é/".repeat(random(40)) }),
             10 => json!({ "method": "choose", "field": field, "index": random(9) }),
             11 => json!({ "method": "toggle", "field": field }),
-            12 => json!({ "method": "accept", "values": vec!["valeur"; random(3)] }),
+            12 => {
+                let id = window.state()["dialog"]["id"].clone();
+                json!({ "method": "accept", "id": id, "values": vec!["valeur"; random(3)] })
+            }
             13 => json!({ "method": "cancel" }),
             14 => json!({ "method": "create", "kind": "vlan" }),
             15 => json!({ "method": "scan" }),

@@ -34,12 +34,16 @@ Modal {
         }
     }
 
+    // Un mot de passe ne reste pas en mémoire après la réponse.
+    onVisibleChanged: if (!visible) last = null
+
     function answer() {
         const values = [];
         for (let index = 0; index < fields.count; index++) {
             values.push(fields.itemAt(index).entry.text);
         }
-        Bridge.request("accept", { values: values });
+        // Sans question, la validation porte sur la confirmation affichée.
+        Bridge.request("accept", confirms ? {} : { id: last.id, values: values });
     }
 
     Repeater {

@@ -11,7 +11,7 @@
 [![Rust](https://img.shields.io/badge/Rust-1.89%2B-8297a6?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-8297a6?style=flat-square)](LICENSE)
 
-<img src="docs/captures/fenetre-liste.webp" width="100%" alt="Fenêtre, vue Wi-Fi : connexion active, réseaux connus et réseaux à proximité avec leur signal">
+<img src="docs/captures/fenetre-liste.webp" width="100%" alt="Fenêtre, vue Wi-Fi : connexion active, réseaux connus et réseaux à proximité">
 
 <img src="docs/captures/fenetre-detail.webp" width="49%" alt="Page d'un réseau : débit en direct, adresses et signal"> <img src="docs/captures/fenetre-mot-de-passe.webp" width="49%" alt="Saisie du mot de passe d'un nouveau réseau">
 
@@ -23,7 +23,7 @@
 
 | | Ouvrir | Pour |
 |:---|:---|:---|
-| **Fenêtre** | `hdg-nm ui`, ou *hdg-nm* dans le menu | Le bureau. Même palette, même disposition et même famille d'icônes que [hdg-disk](https://github.com/hdg-zero/hdg-disk) |
+| **Fenêtre** | `hdg-nm ui`, ou *hdg-nm* dans le menu | Le bureau. Interface sans contour ni ornement, avec la palette et la famille d'icônes de [hdg-disk](https://github.com/hdg-zero/hdg-disk) |
 | **Mode texte** | `hdg-nm` | Un terminal, une console, une session distante |
 
 Les deux appliquent les mêmes règles et font la même chose.

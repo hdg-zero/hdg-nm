@@ -55,9 +55,10 @@ pub fn run(cli: &Cli) -> io::Result<()> {
     }));
     let result = execute!(io::stdout(), EnableMouseCapture, EnableBracketedPaste)
         .and_then(|()| runtime.block_on(event_loop(&mut terminal, cli)));
-    release()?;
+    // Chaque étape est tentée, même si la précédente échoue.
+    let released = release();
     ratatui::try_restore()?;
-    result
+    result.and(released)
 }
 
 fn release() -> io::Result<()> {

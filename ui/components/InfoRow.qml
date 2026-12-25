@@ -13,13 +13,13 @@ AbstractButton {
     property string value: ""
 
     Layout.fillWidth: true
-    // Le survol déborde un peu du texte, qui reste aligné sur le titre du panneau.
-    Layout.leftMargin: -6
-    Layout.rightMargin: -6
+    // Le survol déborde un peu du texte, qui reste aligné sur le titre.
+    Layout.leftMargin: -Theme.spacingSm
+    Layout.rightMargin: -Theme.spacingSm
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    leftPadding: 6
-    rightPadding: 6
+    leftPadding: Theme.spacingSm
+    rightPadding: Theme.spacingSm
     topPadding: 5
     bottomPadding: 5
     Accessible.name: label + " : " + value
@@ -33,20 +33,17 @@ AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     background: Rectangle {
-        radius: 7
-        color: root.hovered ? Theme.hover : "transparent"
+        radius: Theme.radius
+        color: root.hovered ? Theme.surface : "transparent"
 
-        FocusRing {
-            radius: 7
-            visible: root.visualFocus
-        }
+        FocusRing { visible: root.visualFocus }
     }
     contentItem: RowLayout {
         spacing: Theme.spacingSm
 
         UiText {
             Layout.alignment: Qt.AlignTop
-            Layout.preferredWidth: 92
+            Layout.preferredWidth: 100
             text: root.label
             muted: true
         }

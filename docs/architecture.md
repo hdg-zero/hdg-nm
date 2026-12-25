@@ -71,7 +71,7 @@ sequenceDiagram
 - **Un seul cerveau.** `gui::Session` pilote le même `App` que le mode texte : questions, validation, reprise après un refus et messages sont identiques. Le QML ne contient aucune règle, seulement de la présentation.
 - **Un état complet à chaque fois.** La fenêtre remplace ce qu'elle affiche ; elle ne peut pas diverger. Un état identique au précédent n'est pas envoyé, donc rien n'est redessiné au repos.
 - **Pas de service.** Contrairement à hdg-bluetooth, dont l'agent répond aussi quand la fenêtre est fermée, NetworkManager fait déjà ce travail. Un processus fils suffit, sans socket ni unité systemd.
-- **Même apparence que hdg-disk.** `ui/theme` reprend les valeurs de son `theme.rs` : fond noir pur, hiérarchie portée par les bords, accent réservé aux états. L'icône partage son cadre et ses couleurs.
+- **Rien qui ne serve à lire ou à agir.** Fond noir pur, aucun contour au repos : l'espacement et la typographie portent la hiérarchie. Un aplat signale ce qui se touche, l'accent un état, et le seul trait est le repère du clavier. La palette est celle de hdg-disk ; toutes les valeurs sont dans `ui/theme`.
 
 ## Première connexion à un réseau
 
@@ -124,8 +124,10 @@ L'exécution tient sur un seul fil. Sans transition ni message affiché, aucune 
 
 - Le programme n'a aucun privilège : NetworkManager et polkit décident des droits.
 - L'agent de secrets n'accepte que les appels du service NetworkManager. Un autre processus ne peut pas provoquer une fausse demande de mot de passe.
-- Les mots de passe ne sont ni journalisés ni écrits par hdg-nm. Entre la fenêtre et `hdg-nm bridge`, ils passent par un tube privé, que seuls ces deux processus tiennent. Leur type masque sa valeur dans `Debug`.
-- Les textes venus de l'extérieur (SSID, messages de VPN) perdent leurs caractères de contrôle avant l'affichage.
+- Les signaux ne sont crus que s'ils viennent du nom unique de NetworkManager. Le filtre du bus ne suffit pas : un message adressé directement au client y échappe.
+- La réponse à une question porte son identifiant. Si une autre question l'a remplacée entre-temps, le mot de passe saisi n'est pas transmis.
+- Les mots de passe ne sont ni journalisés ni écrits par hdg-nm. Entre la fenêtre et `hdg-nm bridge`, ils passent par un tube privé, que seuls ces deux processus tiennent. Leur type masque sa valeur dans `Debug`, la fenêtre les oublie en se refermant, et l'image mémoire en cas de plantage est désactivée.
+- Les textes venus de l'extérieur (SSID, messages de VPN, erreurs) perdent avant l'affichage leurs caractères de contrôle, et les noms de réseaux leurs marques de sens de lecture, qui permettent d'imiter un autre nom.
 - `unsafe` est interdit dans tout le dépôt.
 
 ## Technologies

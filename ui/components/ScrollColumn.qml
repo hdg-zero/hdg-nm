@@ -10,8 +10,11 @@ Flickable {
 
     default property alias content: column.data
     readonly property Item focused: Window.activeFocusItem
+    // Au-delà, l'œil perd le lien entre les deux bouts d'une ligne.
+    readonly property int columnWidth: Math.min(width - 2 * margin, 760)
+    readonly property int margin: width > 620 ? Theme.spacingXl : Theme.spacingLg
 
-    contentHeight: column.implicitHeight + 2 * Theme.spacingLg
+    contentHeight: column.implicitHeight + 2 * margin
     boundsBehavior: Flickable.StopAtBounds
     clip: true
     onFocusedChanged: {
@@ -40,8 +43,8 @@ Flickable {
     }
 
     function reveal(item) {
-        const top = item.mapToItem(contentItem, 0, 0).y - Theme.spacingLg;
-        const bottom = top + item.height + 2 * Theme.spacingLg;
+        const top = item.mapToItem(contentItem, 0, 0).y - margin;
+        const bottom = top + item.height + 2 * margin;
         const limit = Math.max(0, contentHeight - height);
         if (top < contentY) {
             contentY = Math.max(0, top);
@@ -86,16 +89,16 @@ Flickable {
         width: 7
         contentItem: Rectangle {
             radius: 3
-            color: Theme.lineStrong
+            color: Theme.controlHover
             visible: bar.size < 1
         }
     }
 
     ColumnLayout {
         id: column
-        x: Theme.spacingLg
-        y: Theme.spacingLg
-        width: root.width - 2 * Theme.spacingLg
-        spacing: Theme.spacingMd
+        width: root.columnWidth
+        x: (root.width - width) / 2
+        y: root.margin
+        spacing: Theme.spacingXl
     }
 }
