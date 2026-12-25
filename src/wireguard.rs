@@ -32,13 +32,14 @@ pub struct Peer {
 }
 
 impl Tunnel {
-    /// Vrai si le tunnel capte tout le trafic d'une famille.
+    /// Vrai si le tunnel capte tout le trafic d'une famille, d'un bloc ou en deux moitiés
+    /// (`0.0.0.0/1, 128.0.0.0/1`).
     pub fn is_full(&self) -> bool {
         self.routes
             && self
                 .peers
                 .iter()
-                .any(|peer| peer.allowed_ips.iter().any(|(_, prefix)| *prefix == 0))
+                .any(|peer| peer.allowed_ips.iter().any(|(_, prefix)| *prefix <= 1))
     }
 }
 
@@ -58,6 +59,8 @@ pub fn parse(file_stem: &str, text: &str) -> Result<Tunnel, String> {
         ..Tunnel::default()
     };
     let mut section = Section::None;
+    // Certains éditeurs ajoutent une marque d'ordre des octets.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     for (index, raw) in text.lines().enumerate() {
         let line = raw.split('#').next().unwrap_or_default().trim();
         if line.is_empty() {
@@ -226,6 +229,9 @@ mod tests {
         assert_eq!(tunnel.mtu, Some(1420));
         assert_eq!(tunnel.peers[0].keepalive, Some(25));
         assert_eq!(tunnel.peers[0].endpoint, "[2001:db8::1]:51820");
+        assert!(tunnel.is_full());
+        let halves = sample().replace("0.0.0.0/0, ::/0", "0.0.0.0/1, 128.0.0.0/1");
+        let tunnel = parse("wg0", &format!("\u{feff}{halves}")).expect("fichier valide");
         assert!(tunnel.is_full());
     }
 

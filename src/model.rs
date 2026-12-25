@@ -29,14 +29,24 @@ impl Ssid {
 
 impl fmt::Display for Ssid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // Un SSID est choisi par un tiers : les caractères de contrôle sont neutralisés
-        // pour qu'il ne puisse pas injecter de séquence d'échappement dans le terminal.
+        // Un SSID est choisi par un tiers : il ne doit ni injecter de séquence d'échappement
+        // dans le terminal, ni imiter un autre nom.
         for c in String::from_utf8_lossy(&self.0).chars() {
-            let c = if c.is_control() { '\u{fffd}' } else { c };
+            let c = if is_deceptive(c) { '\u{fffd}' } else { c };
             write!(f, "{c}")?;
         }
         Ok(())
     }
+}
+
+/// Vrai pour un caractère qui fausserait l'affichage : contrôle, saut de ligne ou marque qui
+/// inverse le sens de lecture.
+pub(crate) fn is_deceptive(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        )
 }
 
 /// Valeur sensible : jamais affichée par `Debug`.
@@ -388,6 +398,11 @@ mod tests {
         assert_eq!(
             Ssid(b"\x1b[31mrouge".to_vec()).to_string(),
             "\u{fffd}[31mrouge"
+        );
+        // « livebox » écrit à l'envers entre deux marques de sens de lecture.
+        assert_eq!(
+            Ssid("\u{202e}xobevil\u{202c}".into()).to_string(),
+            "\u{fffd}xobevil\u{fffd}"
         );
         assert!(Ssid(vec![0, 0]).is_hidden());
         assert!(Ssid::default().is_hidden());

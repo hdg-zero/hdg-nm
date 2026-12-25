@@ -48,7 +48,8 @@ impl std::fmt::Debug for TextInput {
 
 impl TextInput {
     pub fn new(text: impl Into<String>) -> Self {
-        let text = text.into();
+        let mut text = text.into();
+        text.retain(|c| !c.is_control());
         let cursor = text.graphemes(true).count();
         Self { text, cursor }
     }
@@ -155,6 +156,7 @@ mod tests {
         let mut input = TextInput::default();
         input.insert("mot de passe\n");
         assert_eq!(input.text(), "mot de passe");
+        assert_eq!(TextInput::new("a\0b\n").text(), "ab");
     }
 
     #[test]

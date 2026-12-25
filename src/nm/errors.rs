@@ -1,5 +1,7 @@
 //! Traduction des erreurs et des codes de `NetworkManager` en messages utiles.
 
+use crate::model::is_deceptive;
+
 /// Message lisible pour une erreur D-Bus.
 pub(super) fn describe(error: &zbus::Error) -> String {
     let (name, detail) = match error {
@@ -14,9 +16,9 @@ pub(super) fn describe(error: &zbus::Error) -> String {
             zbus::fdo::Error::NoReply(_) => {
                 return "NetworkManager n'a pas répondu à temps.".into();
             }
-            other => return other.to_string(),
+            other => return printable(&other.to_string()),
         },
-        other => return other.to_string(),
+        other => return printable(&other.to_string()),
     };
     match name.rsplit('.').next().unwrap_or(name) {
         "PermissionDenied" | "AccessDenied" | "NotAuthorized" => {
@@ -33,9 +35,9 @@ pub(super) fn describe(error: &zbus::Error) -> String {
     }
 }
 
-/// Le texte vient d'un autre processus : les caractères de contrôle sont retirés.
+/// Le texte vient d'un autre processus.
 fn printable(text: &str) -> String {
-    text.chars().filter(|c| !c.is_control()).collect()
+    text.chars().filter(|c| !is_deceptive(*c)).collect()
 }
 
 /// Cause d'échec d'un appareil (`NMDeviceStateReason`).

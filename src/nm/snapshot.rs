@@ -21,6 +21,10 @@ use crate::model::{
 const NM: &str = "org.freedesktop.NetworkManager";
 const ROOT: &str = "/org/freedesktop/NetworkManager";
 
+/// États d'une connexion active (`NMActiveConnectionState`).
+pub(super) const ACTIVATED: u32 = 2;
+pub(super) const DEACTIVATED: u32 = 4;
+
 type Interfaces = HashMap<OwnedInterfaceName, HashMap<String, OwnedVariant>>;
 
 /// Propriétés d'une interface. Une propriété absente ou d'un type inattendu prend sa valeur
@@ -97,17 +101,25 @@ pub(super) fn is_active(objects: &ManagedObjects, profile: &Id) -> bool {
     objects.values().any(|interfaces| {
         let active = Props::of(Some(interfaces), "Connection.Active");
         active.path("Connection").as_ref() == Some(profile)
-            && matches!(active.get::<u32>("State"), 1 | 2)
+            && matches!(active.get::<u32>("State"), 1 | ACTIVATED)
     })
 }
 
+/// État d'une connexion active ; `None` si elle a disparu.
+pub(super) fn activation(objects: &ManagedObjects, active: &Id) -> Option<u32> {
+    let (_, interfaces) = objects
+        .iter()
+        .find(|(path, _)| path.as_str() == active.as_str())?;
+    let active = Props::of(Some(interfaces), "Connection.Active");
+    active.exists().then(|| active.get("State"))
+}
+
 pub(super) fn build(objects: &ManagedObjects, profiles: &HashMap<Id, Settings>) -> Snapshot {
-    let at = |path: &str| {
-        objects
-            .iter()
-            .find(|(candidate, _)| candidate.as_str() == path)
-            .map(|(_, interfaces)| interfaces)
-    };
+    let by_path: HashMap<&str, &Interfaces> = objects
+        .iter()
+        .map(|(path, interfaces)| (path.as_str(), interfaces))
+        .collect();
+    let at = |path: &str| by_path.get(path).copied();
     let manager = Props::of(at(ROOT), "");
     let settings_manager = Props::of(at("/org/freedesktop/NetworkManager/Settings"), "Settings");
 
@@ -124,8 +136,8 @@ pub(super) fn build(objects: &ManagedObjects, profiles: &HashMap<Id, Settings>) 
                 devices: active.paths("Devices"),
             })
         })
-        // 4 : désactivée, l'objet est sur le point de disparaître.
-        .filter(|active| active.state != 4)
+        // L'objet est sur le point de disparaître.
+        .filter(|active| active.state != DEACTIVATED)
         .collect();
     let primary_devices: Vec<Id> = manager
         .path("PrimaryConnection")
@@ -191,7 +203,7 @@ pub(super) fn build(objects: &ManagedObjects, profiles: &HashMap<Id, Settings>) 
     }
 
     let phase_of = |active: &Active| match active.state {
-        2 => Phase::Active,
+        ACTIVATED => Phase::Active,
         3 => Phase::Deactivating,
         // L'appareil décrit plus finement l'étape en cours.
         _ => active
