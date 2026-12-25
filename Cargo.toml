@@ -30,7 +30,7 @@ unwrap_used = "warn"
 
 [package]
 name = "hdg-nm"
-version = "0.2.0"
+version = "0.3.0"
 description = "Gestionnaire NetworkManager en fenêtre et en mode texte, alternative à nmtui"
 edition.workspace = true
 rust-version.workspace = true

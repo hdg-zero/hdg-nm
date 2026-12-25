@@ -4,6 +4,27 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Modifié
+- Fenêtre épurée : plus de panneaux bordés, de filets, de jauges, de compteurs ni de bandeau. Les lignes ne gardent que le nom, la protection et la bande ; le reste est dans le détail.
+- Le bouton d'une ligne au repos apparaît au survol ou au clavier. La recherche, l'ajout et l'interrupteur du Wi-Fi sont en haut de la vue.
+- Les versions de hdg-nm et de NetworkManager sont dans la vue Appareils.
+
+### Corrigé
+- Les messages et la recherche restaient affichés, et le débit figé, si l'horloge reculait en se synchronisant à la connexion.
+- Une annulation de mot de passe pouvait masquer un échec sans rapport survenu plus tard.
+- Le profil d'une première connexion qui échouait aussitôt pouvait rester enregistré.
+- Un tunnel WireGuard complet écrit en deux moitiés (`0.0.0.0/1, 128.0.0.0/1`) laissait des requêtes DNS sortir du tunnel.
+- Un fichier WireGuard commençant par une marque d'ordre des octets était refusé.
+- Un réseau dont le nom n'est pas du texte donnait un code QR inutilisable ; il n'est plus proposé au partage.
+
+### Sécurité
+- Un autre processus de la machine pouvait faire afficher un faux échec de connexion : seuls les signaux de NetworkManager sont désormais acceptés.
+- Un mot de passe validé à l'instant où une autre question remplaçait la première lui était transmis.
+- Les mots de passe ne restent plus dans la fenêtre après la fermeture d'une question, ni dans une image mémoire en cas de plantage.
+- Un nom de réseau ne peut plus en imiter un autre avec des marques de sens de lecture.
+
 ## [0.2.0] - 2026-12-24
 
 ### Ajouté
@@ -28,6 +49,7 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 - Mode `--demo`, et la même démonstration dans le navigateur.
 - Paquet Arch prêt à installer, page de manuel et complétions bash, zsh et fish.
 
-[Unreleased]: https://github.com/hdg-zero/hdg-nm/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/hdg-zero/hdg-nm/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/hdg-zero/hdg-nm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/hdg-zero/hdg-nm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/hdg-zero/hdg-nm/releases/tag/v0.1.0

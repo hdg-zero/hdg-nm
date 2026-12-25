@@ -1,6 +1,6 @@
 # Maintainer: hdg-zero <hdg-zero@pm.me>
 pkgname=hdg-nm
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="Gestionnaire NetworkManager en fenêtre et en mode texte, alternative à nmtui"
 arch=('x86_64' 'aarch64')
