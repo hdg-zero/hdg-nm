@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Shapes
 import "../theme"
 
-// Même dessin que data/hdg-nm.svg, dans un repère de 512.
-Rectangle {
+// Même dessin que data/hdg-nm.svg, dans un repère de 512, sans son cadre.
+Item {
     id: root
 
     component Wave: ShapePath {
@@ -30,10 +30,6 @@ Rectangle {
 
     implicitWidth: 32
     implicitHeight: 32
-    radius: Theme.radiusControl
-    color: Theme.canvas
-    border.width: 1
-    border.color: Theme.lineStrong
     Accessible.ignored: true
 
     Shape {
@@ -41,7 +37,7 @@ Rectangle {
         preferredRendererType: Shape.CurveRenderer
 
         Wave {
-            strokeColor: Theme.lineModal
+            strokeColor: Theme.dim
             radius: 220
             start: -135
             sweep: 90

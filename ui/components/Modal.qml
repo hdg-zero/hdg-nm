@@ -36,11 +36,9 @@ FocusScope {
     Rectangle {
         anchors.centerIn: parent
         width: Math.min(parent.width - 2 * Theme.spacingLg, 400)
-        height: column.implicitHeight + 40
+        height: column.implicitHeight + 48
         radius: Theme.radiusModal
-        color: Theme.card
-        border.width: 1
-        border.color: Theme.lineModal
+        color: Theme.surface
         Accessible.role: Accessible.Dialog
         Accessible.name: root.title
 
@@ -48,14 +46,14 @@ FocusScope {
 
         ColumnLayout {
             id: column
-            x: 20
-            y: 20
-            width: parent.width - 40
-            spacing: Theme.spacingMd
+            x: 24
+            y: 24
+            width: parent.width - 48
+            spacing: Theme.spacingLg
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Theme.spacingXs
+                spacing: 6
 
                 UiText {
                     Layout.fillWidth: true

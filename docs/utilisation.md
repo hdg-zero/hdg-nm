@@ -21,7 +21,7 @@ Pour apprendre en manipulant sans rien modifier : `hdg-nm ui --demo` pour la fen
 ```mermaid
 flowchart LR
   V[Vues<br>Wi-Fi, Filaire, VPN, Appareils] -- clic sur une ligne --> D[Détail<br>débit, adresses, réglages]
-  V -- Ajouter --> N[Nouveau profil] --> E[Éditeur]
+  V -- "+" --> N[Nouveau profil] --> E[Éditeur]
   D -- Modifier --> E
   D -- Partager --> Q[Code QR]
 ```
@@ -38,6 +38,8 @@ flowchart LR
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Enregistrer, dans l'éditeur |
 | <kbd>Échap</kbd> | Revenir en arrière, puis fermer |
 
+- Le bouton **Connecter** d'une ligne apparaît au survol ou quand le clavier l'atteint. Un clic ailleurs sur la ligne ouvre son détail.
+- En haut à droite de la vue Wi-Fi : la recherche, l'ajout d'un profil et l'interrupteur du Wi-Fi. Une infobulle nomme chaque icône et son raccourci.
 - Les réseaux enregistrés hors de portée et les interfaces créées par d'autres programmes (conteneurs, machines virtuelles) sont repliés en bas de leur vue.
 - Un clic sur une information du détail la copie.
 - Un fichier WireGuard `.conf` glissé sur la fenêtre est importé.

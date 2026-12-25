@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "../services"
 import "../theme"
 
-// Champ de saisie d'une ligne. `masked` cache un mot de passe, avec un bouton pour le montrer.
+// Champ de saisie d'une ligne. Son contour n'apparaît qu'avec la saisie ou une erreur. `masked` cache un mot de passe, avec un bouton pour le montrer.
 TextField {
     id: root
 
@@ -27,10 +27,10 @@ TextField {
     font.pixelSize: Theme.fontSizeBody
 
     background: Rectangle {
-        radius: Theme.radiusControl
-        color: Theme.canvas
-        border.width: 1
-        border.color: root.faulty ? Theme.danger : root.activeFocus ? Theme.accent : Theme.lineStrong
+        radius: Theme.radius
+        color: Theme.control
+        border.width: root.faulty || root.activeFocus ? 1 : 0
+        border.color: root.faulty ? Theme.danger : Theme.accent
     }
 
     IconButton {

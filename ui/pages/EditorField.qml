@@ -79,17 +79,19 @@ GridLayout {
     Rectangle {
         visible: root.input === "choice"
         Layout.fillWidth: true
-        implicitHeight: options.implicitHeight + 2
-        radius: Theme.radiusControl
-        color: Theme.canvas
-        border.width: 1
-        border.color: choice.visualFocus ? Theme.accent : Theme.lineStrong
+        implicitHeight: options.implicitHeight
+        radius: Theme.radius
+        color: Theme.control
+
+        FocusRing {
+            height: choice.height
+            anchors.bottom: undefined
+            visible: choice.visualFocus
+        }
 
         ColumnLayout {
             id: options
-            x: 1
-            y: 1
-            width: parent.width - 2
+            width: parent.width
             spacing: 0
 
             AbstractButton {
@@ -97,9 +99,9 @@ GridLayout {
                 Layout.fillWidth: true
                 focusPolicy: Qt.StrongFocus
                 hoverEnabled: true
-                implicitHeight: 30
-                leftPadding: 9
-                rightPadding: 7
+                implicitHeight: 32
+                leftPadding: 10
+                rightPadding: 8
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: (root.field?.label ?? "") + " : " + (root.field?.value ?? "")
                 onClicked: root.expanded = !root.expanded
@@ -117,7 +119,6 @@ GridLayout {
                     }
                 }
             }
-            Rule { visible: root.expanded }
             Repeater {
                 model: root.expanded ? root.field?.options ?? [] : []
 

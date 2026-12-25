@@ -23,13 +23,10 @@ AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     background: Rectangle {
-        radius: 7
-        color: root.hovered ? Theme.hover : "transparent"
+        radius: Theme.radius
+        color: root.hovered ? Theme.controlHover : "transparent"
 
-        FocusRing {
-            radius: 7
-            visible: root.visualFocus
-        }
+        FocusRing { visible: root.visualFocus }
     }
     contentItem: RowLayout {
         UiText {

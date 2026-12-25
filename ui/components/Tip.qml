@@ -9,9 +9,7 @@ ToolTip {
     font.pixelSize: Theme.fontSizeSmall
     palette.toolTipText: Theme.textPrimary
     background: Rectangle {
-        radius: Theme.radiusControl
-        color: Theme.card
-        border.width: 1
-        border.color: Theme.lineModal
+        radius: Theme.radius
+        color: Theme.controlHover
     }
 }

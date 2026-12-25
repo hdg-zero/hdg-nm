@@ -16,7 +16,7 @@ Modal {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Theme.spacingSm
+        spacing: 2
 
         Repeater {
             id: choices
@@ -32,6 +32,8 @@ Modal {
                 required property var modelData
 
                 Layout.fillWidth: true
+                Layout.leftMargin: -10
+                Layout.rightMargin: -10
                 focusPolicy: Qt.StrongFocus
                 hoverEnabled: true
                 padding: 10
@@ -49,10 +51,10 @@ Modal {
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
 
                 background: Rectangle {
-                    radius: Theme.radiusControl
-                    color: choice.hovered ? Theme.hover : Theme.canvas
-                    border.width: 1
-                    border.color: choice.visualFocus ? Theme.accent : Theme.line
+                    radius: Theme.radius
+                    color: choice.hovered ? Theme.control : "transparent"
+
+                    FocusRing { visible: choice.visualFocus }
                 }
                 contentItem: RowLayout {
                     spacing: Theme.spacingMd
@@ -71,7 +73,7 @@ Modal {
                         UiText {
                             Layout.fillWidth: true
                             text: choice.modelData.detail
-                            secondary: true
+                            muted: true
                             font.pixelSize: Theme.fontSizeSmall
                         }
                     }

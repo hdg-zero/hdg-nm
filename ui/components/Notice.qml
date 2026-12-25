@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../theme"
 
 // Page vide : ce qui se passe, et l'action qui en sort.
-Panel {
+ColumnLayout {
     id: root
 
     property string glyph: ""
@@ -12,12 +12,16 @@ Panel {
     // Commande à copier dans un terminal, le cas échéant.
     property string command: ""
 
+    Layout.fillWidth: true
+    spacing: Theme.spacingSm
+
     Glyph {
-        Layout.topMargin: Theme.spacingMd
+        Layout.topMargin: 90
+        Layout.bottomMargin: Theme.spacingSm
         Layout.alignment: Qt.AlignHCenter
         text: root.glyph
         size: 30
-        color: Theme.textMuted
+        color: Theme.dim
     }
     UiText {
         Layout.fillWidth: true

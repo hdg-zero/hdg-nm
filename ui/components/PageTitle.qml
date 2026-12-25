@@ -8,6 +8,9 @@ RowLayout {
     id: root
 
     property string title: ""
+    // État mis en couleur, puis précisions.
+    property string status: ""
+    property color tint: Theme.textSecondary
     property string detail: ""
     // Page à laquelle ramène le bouton de retour.
     property string parentTitle: ""
@@ -19,9 +22,9 @@ RowLayout {
     spacing: Theme.spacingSm
 
     IconButton {
-        id: back
         visible: root.parentTitle !== ""
         Layout.leftMargin: -6
+        Layout.alignment: Qt.AlignTop
         focus: visible
         glyph: Glyphs.back
         text: qsTr("Retour : %1").arg(root.parentTitle)
@@ -29,7 +32,7 @@ RowLayout {
     }
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Theme.spacingXs
 
         UiText {
             Layout.fillWidth: true
@@ -38,16 +41,15 @@ RowLayout {
             font.weight: Font.Medium
             Accessible.role: Accessible.Heading
         }
-        UiText {
-            visible: text !== ""
-            Layout.fillWidth: true
-            text: root.detail
-            secondary: true
-            font.pixelSize: Theme.fontSizeSmall
+        StatusLine {
+            status: root.status
+            tint: root.tint
+            detail: root.detail
         }
     }
     RowLayout {
         id: actions
+        Layout.alignment: Qt.AlignTop
         spacing: Theme.spacingSm
     }
 }

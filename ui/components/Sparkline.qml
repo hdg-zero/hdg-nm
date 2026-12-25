@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import "../theme"
 
-// Courbe d'une minute de mesures, calée à droite, avec un dégradé sous le trait.
+// Courbe d'une minute de mesures, calée à droite.
 Item {
     id: root
 
@@ -19,7 +19,7 @@ Item {
         return values.map((value, index) => Qt.point(first + index * step, 1 + (height - 2) * (1 - value / top)));
     }
 
-    implicitHeight: 36
+    implicitHeight: 40
     Accessible.ignored: true
 
     Shape {
@@ -27,19 +27,6 @@ Item {
         visible: root.values.length > 1
         preferredRendererType: Shape.CurveRenderer
 
-        ShapePath {
-            strokeWidth: -1
-            fillGradient: LinearGradient {
-                y1: 0
-                y2: root.height
-                GradientStop { position: 0; color: Theme.withAlpha(root.color, 0.28) }
-                GradientStop { position: 1; color: Theme.withAlpha(root.color, 0) }
-            }
-            PathPolyline {
-                path: root.points.length === 0 ? []
-                    : [Qt.point(root.points[0].x, root.height), ...root.points, Qt.point(root.width, root.height)]
-            }
-        }
         ShapePath {
             strokeWidth: 1.5
             strokeColor: root.color

@@ -21,12 +21,10 @@ Rectangle {
     anchors.bottomMargin: Theme.spacingLg
     visible: opacity > 0
     opacity: shown ? 1 : 0
-    width: Math.min(parent.width - 2 * Theme.spacingLg, content.implicitWidth + 24)
-    height: content.height + 18
-    radius: 8
-    color: Theme.card
-    border.width: 1
-    border.color: Theme.withAlpha(tint, 0.45)
+    width: Math.min(parent.width - 2 * Theme.spacingLg, content.implicitWidth + 32)
+    height: content.height + 20
+    radius: Theme.radius
+    color: Theme.control
     Accessible.role: Accessible.AlertMessage
     Accessible.name: last?.text ?? ""
 
@@ -38,7 +36,7 @@ Rectangle {
     RowLayout {
         id: content
         anchors.centerIn: parent
-        width: parent.width - 24
+        width: parent.width - 32
         spacing: Theme.spacingSm
 
         Glyph {

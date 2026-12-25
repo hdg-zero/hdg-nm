@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property var idle: ({
-        ready: false, unavailable: null, summary: "", hostname: "", version: "", program: "",
+        ready: false, unavailable: null, hostname: "", version: "", program: "",
         wifi: { present: false, enabled: false, hardware: true },
         scanning: false, groups: [], devices: [], opened: null, dialog: null, notice: null
     })
@@ -28,22 +28,16 @@ Singleton {
     // Ligne sans contenu, avant le premier état.
     readonly property var blank: ({
         name: "", kind: "other", caption: "", detail: "", state: "", limited: false,
-        strength: null, bars: null, locked: false, status: "idle", action: null, metrics: []
+        bars: null, status: "idle", action: null, highlights: []
     })
 
-    // Vues de la barre latérale, avec leur nombre de lignes.
-    readonly property var views: {
-        const count = place => groups.filter(group => group.place === place)
-            .reduce((total, group) => total + group.items.length, 0);
-        const views = [
-            { name: "wifi", title: qsTr("Wi-Fi"), count: count("wifi") },
-            { name: "wired", title: qsTr("Filaire"), count: count("wired") },
-            { name: "vpn", title: qsTr("VPN"), count: count("vpn") },
-            { name: "machine", title: qsTr("Appareils"), count: devices.length }
-        ];
-        // Sans carte Wi-Fi, la vue n'apparaît que s'il reste des profils à gérer.
-        return views.filter(view => view.name !== "wifi" || !available || wifi.present || view.count > 0);
-    }
+    // Vues de la barre latérale. Sans carte Wi-Fi, la sienne n'apparaît que s'il reste des profils à gérer.
+    readonly property var views: [
+        { name: "wifi", title: qsTr("Wi-Fi") },
+        { name: "wired", title: qsTr("Filaire") },
+        { name: "vpn", title: qsTr("VPN") },
+        { name: "machine", title: qsTr("Appareils") }
+    ].filter(view => view.name !== "wifi" || !available || wifi.present || groups.some(group => group.place === "wifi"))
 
     // Lignes et appareils, par identifiant.
     readonly property var items: {

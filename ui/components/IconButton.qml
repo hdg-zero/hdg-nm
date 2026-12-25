@@ -10,8 +10,8 @@ AbstractButton {
 
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    implicitWidth: 29
-    implicitHeight: 29
+    implicitWidth: 30
+    implicitHeight: 30
     Accessible.name: text
 
     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -21,8 +21,8 @@ AbstractButton {
     }
 
     background: Rectangle {
-        radius: Theme.radiusControl
-        color: root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"
+        radius: Theme.radius
+        color: root.pressed ? Theme.controlHover : root.hovered ? Theme.control : "transparent"
 
         FocusRing { visible: root.visualFocus }
     }

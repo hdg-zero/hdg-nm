@@ -68,7 +68,7 @@ impl Session {
                 return Vec::new();
             }
             Request::SetText { field, value } => self.edit(&field, |draft, field| {
-                draft.set_text(field, &value);
+                draft.set_text(field, TextInput::new(value).text());
             }),
             Request::Choose { field, index } => self.edit(&field, |draft, field| {
                 draft.choose(field, index);
@@ -78,7 +78,8 @@ impl Session {
                     draft.cycle(field, true);
                 }
             }),
-            Request::Accept { values } => {
+            Request::Accept { id, .. } if id != self.question() => Vec::new(),
+            Request::Accept { values, .. } => {
                 if let Some(Dialog::Prompt(prompt)) = &mut self.app.dialog {
                     for (field, value) in prompt.fields.iter_mut().zip(values) {
                         field.input = TextInput::new(value);
@@ -124,6 +125,14 @@ impl Session {
             self.app.notice = None;
         }
         commands
+    }
+
+    /// Identifiant de la question posée ; `None` pour les autres dialogues.
+    fn question(&self) -> Option<String> {
+        match &self.app.dialog {
+            Some(Dialog::Prompt(prompt)) => Some(question_id(&prompt.purpose)),
+            _ => None,
+        }
     }
 
     fn act(&mut self, id: &str, action: Action) -> Vec<Command> {
@@ -196,7 +205,6 @@ impl Session {
             ..State::default()
         };
         if let Some(snapshot) = &app.snapshot {
-            state.summary = summary(snapshot);
             state.hostname.clone_from(&snapshot.hostname);
             state.version.clone_from(&snapshot.version);
             state.wifi = Wifi {
@@ -294,10 +302,6 @@ impl Session {
             Row::Device(d) => (d.kind, d.interface.clone(), d.phase),
         };
         let access = self.restriction(row, phase);
-        let (strength, bars) = match row {
-            Row::Network(n) => (Some(n.strength), Some(n.bars())),
-            _ => (None, None),
-        };
         Item {
             id: encode(&row.key()),
             kind: slug(kind),
@@ -310,17 +314,17 @@ impl Session {
                 Phase::Active => access.unwrap_or(phase.label()).to_owned(),
                 _ => format!("{}…", phase.label()),
             },
-            strength,
-            bars,
-            locked: matches!(row, Row::Network(n) if n.profile.is_none()
-                && (n.security.needs_password() || n.security == Security::Enterprise)),
+            bars: match row {
+                Row::Network(n) => Some(n.bars()),
+                _ => None,
+            },
             status: match phase {
                 Phase::Idle => Status::Idle,
                 Phase::Active => Status::Active,
                 _ => Status::Busy,
             },
             action: self.action(row, phase),
-            metrics: self.metrics(row, phase),
+            highlights: self.highlights(row, phase),
         }
     }
 
@@ -343,20 +347,21 @@ impl Session {
         }
     }
 
-    fn metrics(&self, row: Row<'_>, phase: Phase) -> Vec<(&'static str, String)> {
+    fn highlights(&self, row: Row<'_>, phase: Phase) -> Vec<String> {
+        if phase != Phase::Active {
+            return Vec::new();
+        }
         let facts = match row {
             Row::Device(device) => facts::device_facts(device),
-            _ if phase != Phase::Active => return Vec::new(),
             Row::Network(network) => facts::network_facts(&self.app, network).0,
             Row::Profile(profile) => facts::profile_facts(&self.app, profile).0,
         };
         facts
             .into_iter()
             .filter(|(_, label, value)| {
-                ["IPv4", "Passerelle", "DNS", "Débit", "Lien", "MAC"].contains(label)
-                    && !value.is_empty()
+                ["IPv4", "Débit", "Lien"].contains(label) && !value.is_empty()
             })
-            .map(|(_, label, value)| (label, value))
+            .map(|(_, _, value)| value)
             .collect()
     }
 
@@ -503,43 +508,10 @@ fn can_use_wire(snapshot: &Snapshot, profile: &Profile) -> bool {
     })
 }
 
-fn summary(snapshot: &Snapshot) -> String {
-    let busy = snapshot
-        .profiles
-        .iter()
-        .find(|p| p.phase.is_transient() && p.phase.is_up());
-    if let Some(profile) = busy {
-        return format!("Connexion à {}…", profile.name);
-    }
-    match snapshot.primary() {
-        Some(device) => {
-            let name = if device.connection.is_empty() {
-                &device.interface
-            } else {
-                &device.connection
-            };
-            let access = match snapshot.connectivity {
-                Connectivity::Unknown => "",
-                connectivity => connectivity.label(),
-            };
-            join(&[name, access])
-        }
-        None if snapshot.devices.iter().any(|d| d.phase == Phase::Active) => {
-            "Connecté, sans accès à Internet".into()
-        }
-        None => "Déconnecté".into(),
-    }
-}
-
 /// Repère technique d'une ligne. Une interface qui porte le nom du profil n'apprend rien.
 fn caption(row: Row<'_>) -> String {
     match row {
-        Row::Network(n) => {
-            let channel = n
-                .channel()
-                .map_or_else(String::new, |channel| format!("canal {channel}"));
-            join(&[n.band(), &channel])
-        }
+        Row::Network(n) => n.band().into(),
         Row::Profile(p) => {
             let interface = if p.devices.is_empty() {
                 p.interface.clone()
@@ -552,7 +524,7 @@ fn caption(row: Row<'_>) -> String {
                 interface
             }
         }
-        Row::Device(d) => d.driver.clone(),
+        Row::Device(_) => String::new(),
     }
 }
 
@@ -599,14 +571,18 @@ fn dialog(dialog: &Dialog) -> Option<protocol::Dialog> {
     })
 }
 
+fn question_id(purpose: &Purpose) -> String {
+    match purpose {
+        Purpose::Join(network) => format!("join/{}", network.ssid),
+        Purpose::Hostname => "hostname".into(),
+        Purpose::ImportWireGuard => "import".into(),
+        Purpose::Secrets(request) => format!("secrets/{request}"),
+    }
+}
+
 fn prompt_view(prompt: &Prompt) -> protocol::Dialog {
     protocol::Dialog::Prompt {
-        id: match &prompt.purpose {
-            Purpose::Join(network) => format!("join/{}", network.ssid),
-            Purpose::Hostname => "hostname".into(),
-            Purpose::ImportWireGuard => "import".into(),
-            Purpose::Secrets(request) => format!("secrets/{request}"),
-        },
+        id: question_id(&prompt.purpose),
         title: prompt.title.clone(),
         text: prompt.text.clone(),
         accept: prompt.accept,
